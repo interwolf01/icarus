@@ -1,0 +1,86 @@
+"""README görsellerini uygulamanın kendi çiziminden üretir: pencere açmaz, örnek veri kullanır, yapay zekâ çalıştırmaz. ffmpeg ister.
+    cargo build && (cd arayuz && cargo build --features deneme) && python arayuz/tanitim.py
+Animasyon karelerini sık almak için hızlı derleme verilebilir: ARAYUZ=<exe> (release, --features deneme).
+"""
+import importlib.util, json, os, shutil, subprocess, sys, tempfile, time
+BURA = os.path.dirname(os.path.abspath(__file__))
+_b = importlib.util.spec_from_file_location("arayuz_dene", os.path.join(BURA, "dene.py")); d = importlib.util.module_from_spec(_b); _b.loader.exec_module(d); d.EXE = os.environ.get("ARAYUZ", d.EXE)
+CIKTI = os.path.join(os.path.dirname(BURA), "gorsel"); DK = 60_000
+met = lambda t: {"kind": "text", "text": t}
+ara = lambda i, t, c="": {"kind": "tool", "id": i, "title": t, "status": "done", "detail": c}
+dos = lambda y, ek, sil, tur="degisti": {"yol": y, "tur": tur, "ek": ek, "sil": sil}
+
+# ad, sağlayıcı, model, efor, kaç dakika önce, soru, yanıt parçaları, değişen dosyalar
+SOHBETLER = [
+    ("Karanlık tema", "claude", "opus", "high", 1, "Ayarlara karanlık tema anahtarı ekle, seçim yeniden açınca da kalsın.",
+     [met("Ayarların nerede tutulduğuna bakıyorum."), ara("t1", "Read src/ayarlar.ts"), ara("t2", "Read src/tema.css"), ara("t3", "Edit src/ayarlar.ts"), ara("t4", "Edit src/tema.css"), ara("t5", "$ npm test", "18 test geçti"),
+      met("Karanlık tema hazır, **18 testin hepsi geçti**.\n\n- Anahtar **Ayarlar > Görünüm** altında.\n- Seçim `ayarlar.json` dosyasında kalıyor.\n- İlk açılışta Windows'un temasına uyuyor.\n\n```ts\nconst koyu = ayar.tema ?? sistemKoyuMu();\ndocument.body.classList.toggle(\"koyu\", koyu);\n```")],
+     [dos("src/ayarlar.ts", 24, 3), dos("src/tema.css", 41, 6), dos("test/tema.test.ts", 32, 0, "yeni")]),
+    ("Giriş hatası", "codex", "gpt-a", "medium", 12, "Oturum neden bir saatte kapanıyor?", [met("Yenileme anahtarı saat farkı yüzünden erken düşüyordu, düzelttim.")], []),
+    ("Sürüm notları", "antigravity", "gemini-helium", "", 47, "1.4 için sürüm notu yaz.", [met("Sürüm notu hazır, üç başlıkta topladım.")], []),
+    ("Veritabanı yedeği", "claude", "sonnet", "medium", 130, "Yedek almayı geceye al.", [met("Yedek artık her gece 03:00'te alınıyor.")], []),
+]
+KAYITLAR = [("preference", "Kullanıcı testleri her değişiklikten sonra çalıştırmamı istiyor.", 20), ("preference", "Kullanıcı kısa commit mesajlarını tercih ediyor.", 22), ("fact", "Kullanıcı Windows 11 kullanıyor.", 24),
+            ("project", "Kullanıcı TypeScript ile bir yapılacaklar uygulaması geliştiriyor.", 27), ("decision", "Kullanıcı ayarlar için JSON dosyasını seçti.", 29)]
+
+NOTLAR = ["Sürüm 1.4 öncesi\n\nKaranlık temayı eski bilgisayarda dene.\nEkran görüntülerini yenile.\nYedekten bir kez geri dön.", "Fikirler\n\nTekrarlayan işler", "Toplantı\n\nSalı 14.00"]
+# Özellik görselleri yakından: en, boy, sol, üst
+KIRP = {"sohbet": "938:620:302:0", "modeller": "952:630:288:190", "limitler": "792:523:368:297", "yonetici": "938:620:0:0", "hafiza": "1240:820:0:0", "notlar": "938:620:0:0"}
+
+
+def kur(ev):
+    an = int(time.time() * 1000); d.tohum(ev); kl = os.path.join(ev, "Yapılacaklar"); os.mkdir(kl); idler = []
+    for n, (ad, sag, model, efor, once, soru, parca, degisen) in enumerate(SOHBETLER):
+        i = f"1a2d00000{n}0-{n}"; idler.append(i); k = os.path.join(ev, "sohbetler", i); os.makedirs(k); son = an - once * DK
+        json.dump({"id": i, "ad": ad, "saglayici": sag, "model": model, "efor": efor, "izin": "auto", "klasor": kl, "eklentiler": False, "sabit": False, "arsiv": False, "acildi": son, "son": son}, open(os.path.join(k, "bilgi.json"), "w", encoding="utf-8"))
+        with open(os.path.join(k, "kayit.jsonl"), "w", encoding="utf-8") as f:
+            for v in ({"tur": "ben", "metin": soru, "ekler": [], "an": son}, {"tur": "yanit", "saglayici": sag, "model": model, "parcalar": parca, "sure_ms": 74000, "an": son, "degisen": {"nokta": "n" if degisen else None, "dosyalar": degisen, "atlanan": []}}):
+                f.write(json.dumps(v, ensure_ascii=False) + "\n")
+    os.mkdir(os.path.join(ev, "notlar"))
+    for n, t in enumerate(NOTLAR):
+        y = os.path.join(ev, "notlar", f"1a2d00001{n}0-{n}.md"); open(y, "w", encoding="utf-8", newline="\n").write(t); os.utime(y, (an / 1000 - n * 5400 - 60,) * 2)
+    return idler
+
+
+def calis(ev, adimlar):
+    r = subprocess.run([d.EXE], env={**os.environ, "SOHBET_EV": ev, "SLINT_BACKEND": "headless", "SOHBET_DENEME_ADIM": "boy|1240x820;" + adimlar}, capture_output=True, text=True, encoding="utf-8", timeout=90)
+    if r.returncode or "bilinmeyen" in r.stdout or "yok:" in r.stdout: sys.exit(f"Çizilemedi ({r.returncode})\n{r.stdout}\n{r.stderr[-1500:]}")
+
+
+def ff(*a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
+
+
+def main():
+    ev = tempfile.mkdtemp(prefix="sohbet-tanitim-"); g = tempfile.mkdtemp(prefix="sohbet-kare-"); os.makedirs(CIKTI, exist_ok=True); mo = None
+    try:
+        idler = kur(ev); ic = d.m.Icarus(ev)
+        ic.kayit = [{**ic.kayit[0], "id": f"f-{n}", "kind": tur, "statement": soz, "project": "", "created_at": f"2026-12-{gun}T10:00:00Z", "updated_at": f"2026-12-{gun}T10:00:00Z"} for n, (tur, soz, gun) in enumerate(KAYITLAR)]; ic.sor = []; ic.l = []
+        mo = d.m.Motor(ev, ICARUS_HOME=ic.ev)
+        mo.iste("ayar", favoriler=["claude|opus", "codex|gpt-a", "antigravity|gemini-helium"])
+        mo.iste("yonetim_yaz", ad="Sürüm 1.4", saglayici="claude", model="opus", efor="high", uyeler=idler[:3])
+        c = g.replace("\\", "/")
+        calis(ev, f"bekle|1200;sekme|0;satir|Karanlık;bekle|1200;cek|{c}/sohbet.bmp;menu|model;bekle|500;cek|{c}/modeller.bmp;menu|limit;bekle|500;cek|{c}/limitler.bmp;menu|;notlar|;bekle|500;satir|Sürüm 1.4 öncesi;bekle|700;cek|{c}/notlar.bmp;notlar|;bekle|400;"
+                  f"sekme|1;bekle|600;satir|Sürüm 1.4;bekle|900;cek|{c}/yonetici.bmp;sekme|2;bekle|500;sayfa|hafiza;bekle|900;cek|{c}/hafiza.bmp")
+        # Gösterim: her geçişin son karesi durur, aradakilerin süresi dosyanın yazıldığı andan bulunur
+        sira = []; film = []; dur = set()
+        def kareler(n):
+            for _ in range(n): sira.append(f"{c}/k{len(sira):03}.bmp"); film.append(f"kare|{sira[-1]};bekle|25")
+        film.append("bekle|1200;sekme|0;satir|Giriş;bekle|900")
+        for adim, n in ((None, 1), ("satir|Karanlık", 9), (None, 1), ("menu|model", 8), ("menu|", 6), ("menu|limit", 8), ("menu|", 6), ("sekme|1", 9), ("sekme|2;sayfa|hafiza", 9)):
+            film.append(adim + ";" if adim else "bekle|50"); kareler(n); film.append("bekle|700"); kareler(1); dur.add(len(sira) - 1)
+        calis(ev, ";".join(film).replace(";;", ";"))
+        with open(os.path.join(g, "liste.txt"), "w") as f:
+            for n, k in enumerate(sira):
+                fark = os.path.getmtime(sira[n + 1]) - os.path.getmtime(k) if n + 1 < len(sira) else 9
+                f.write(f"file '{k}'\nduration {1.4 if n in dur else max(.03, min(fark, .08)):.3f}\n")
+            f.write(f"file '{sira[-1]}'\n")
+        for ad, kirp in KIRP.items(): ff("-i", f"{g}/{ad}.bmp", "-vf", f"crop={kirp},scale=1200:-2:flags=lanczos,format=rgb24", "-frames:v", "1", os.path.join(CIKTI, ad + ".png"))
+        ff("-f", "concat", "-safe", "0", "-i", f"{g}/liste.txt", "-filter_complex", "fps=20,scale=1000:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", os.path.join(CIKTI, "gosterim.gif"))
+        ff("-i", os.path.join(BURA, "simge", "simge.png"), "-vf", "scale=256:-1:flags=lanczos", "-frames:v", "1", os.path.join(CIKTI, "simge.png"))
+        for a in sorted(os.listdir(CIKTI)): print(a, os.path.getsize(os.path.join(CIKTI, a)) // 1024, "KB")
+    finally:
+        if mo: mo.surec.kill(); mo.surec.wait()
+        shutil.rmtree(ev, ignore_errors=True); shutil.rmtree(g, ignore_errors=True)
+
+
+if __name__ == "__main__": main()
