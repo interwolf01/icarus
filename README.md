@@ -101,6 +101,6 @@ The code and its comments are in Turkish.
 
 [MIT](LICENSE). `arayuz/vendor/i-slint-backend-winit` is a modified copy from Slint and keeps its own license (`LICENSES/`).
 
-[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)
+<a href="https://slint.dev"><img src="https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png" width="140" alt="Made with Slint"></a>
 
 Icarus is not made by or affiliated with Anthropic, OpenAI, Google or OpenCode.
