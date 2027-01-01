@@ -9,10 +9,11 @@ from concurrent.futures import ThreadPoolExecutor
 BURA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURA, "..", "motor"))
 import dene as m
-m.EXE = os.environ.get("MOTOR", m.EXE)
+m.EXE = os.environ.get("MOTOR", m.EXE); os.environ.setdefault("SOHBET_DIL", "tr")
 EXE, CIKTI = os.path.join(BURA, "target", "debug", "sohbet-arayuz.exe"), os.path.join(BURA, "target", "dene")
 yaz, soz, SON = m.yaz, m.soz, m.SON
 AC = yaz({"type": "system", "subtype": "init", "session_id": "o"})
+ARKA = lambda n: yaz({"type": "system", "subtype": "background_tasks_changed", "tasks": [{}] * n})
 BEKLE = "do{$l=[Console]::In.ReadLine()}while($l -notmatch 'control_response');$v=ConvertFrom-Json $l;"
 YANKI = "[Console]::Out.WriteLine((@{type='assistant';message=@{content=@(@{type='text';text=[string](%s)})}}|ConvertTo-Json -Compress -Depth 9));"
 def ist(arac, girdi): return yaz({"type": "control_request", "request_id": "r1", "request": {"subtype": "can_use_tool", "tool_name": arac, "input": girdi}})
@@ -41,6 +42,12 @@ SENARYO = {
         "ilk|;bekle|900;gonder|" + soz("ikinci").replace(";", "") + ";bekle|900;dok|;cek|{c}.bmp;durdur|;bekle|1800;dok|;cek|{c}-dur.bmp", ["canli | ", "sira | ", "not | Durduruldu."]),
     "araya": (AC + soz("once") + "do{$l=[Console]::In.ReadLine()}while($l -notmatch 'ARAYA');Start-Sleep 1;$v=ConvertFrom-Json $l;[Console]::Out.WriteLine((@{type='user';isReplay=$true;message=$v.message}|ConvertTo-Json -Compress -Depth 9));" + YANKI % "'duydum '+$v.message.content" + SON,
         "ilk|;bekle|900;araya|ARAYA gir;bekle|3500;dok|", ["ben | ARAYA gir", "alt | "]),
+    # Enter süren işe hemen iletir, Ctrl+Enter sıraya koyar
+    "enter": (AC + soz("once") + "do{$l=[Console]::In.ReadLine()}while($l -notmatch 'ARAYA');Start-Sleep 1;$v=ConvertFrom-Json $l;[Console]::Out.WriteLine((@{type='user';isReplay=$true;message=$v.message}|ConvertTo-Json -Compress -Depth 9));Start-Sleep 6;" + SON,
+        "ilk|;bekle|900;yaz|SIRAYA;ctrl|\n;bekle|600;yaz|ARAYA\n;bekle|1500;dok|;cek|{c}.bmp", ["sira | SIRAYA", "ben | ARAYA"]),
+    # Çok satırlı komut, açılan listede tek satırda durur
+    "cokluk": (AC + arac("t1", "Bash", {"command": "cd /c/Projeler/Sohbet; n=$(git log -1 --format=%an)\ngit add -u && git commit -q -m \"Uzun bir kayıt mesajı, satıra sığmaz ve devam eder\"\ngit push"}, "") + arac("t2", "Bash", {"command": "cargo test"}, "tamam") + soz("Bitti.") + SON,
+        "ilk|;bekle|800;blok|ac,adim;bekle|500;dok|;cek|{c}.bmp", ["format=%an) git add -u"]),
     # Sırada bekleyen mesaj düğmeyle hemen işe girer
     "hemen": (AC + soz("once") + "do{$l=[Console]::In.ReadLine()}while($l -notmatch 'ARAYA');Start-Sleep 1;$v=ConvertFrom-Json $l;[Console]::Out.WriteLine((@{type='user';isReplay=$true;message=$v.message}|ConvertTo-Json -Compress -Depth 9));" + YANKI % "'duydum '+$v.message.content" + SON,
         "ilk|;bekle|900;gonder|ARAYA gir;bekle|900;dok|;cek|{c}.bmp;blok|sira-hemen,sira;bekle|3500;dok|", ["sira | ARAYA gir", "ben | ARAYA gir", "alt | "]),
@@ -55,6 +62,9 @@ SENARYO = {
     # Kor şeridi: durağa basınca o düzey, uçların dışına basınca uç düzey seçilir; bırakılan modelin eforu yoksa tutamak çizilmez
     "efor": (None, "bekle|900;sec|model,claude|opus;bekle|400;tikla|920,473;bekle|600;secili|;cek|{c}.bmp;tikla|381,473;bekle|600;secili|;tikla|1060,473;bekle|600;secili|;sec|model,claude|yok;bekle|400;cek|{c}-yok.bmp",
         ["| Çok yüksek", "| Hafif", "| Azami"]),
+    # Yanıt bitip arkada iş kalınca "Yazıyor" denmez; iş bitince yanıt kapanır
+    "arka": (AC + ARKA(1) + soz("Cevap hazır") + SON + "Start-Sleep 6;" + ARKA(0) + AC + soz("Hepsi bitti") + SON, "ilk|;bekle|1500;dok|;cek|{c}.bmp;bekle|8000;dok|;gonder|" + (AC + ARKA(1) + soz("İkinci cevap") + SON + "Start-Sleep 9").replace(";", "\n") + ";bekle|3500;dok|",
+        ["canli | Yanıt tamam, arkada iş sürüyor", "alt | ", "Start-Sleep 9 | \np |  | \ncanli | Yanıt tamam"]),
     # Yarım yazı ve ek kendi sohbetinde bekler; sekme değişince de. Yeni sohbet kurulurken yazılan onunla gider
     "taslak": (None, "bekle|900;ilk|;bekle|400;yaz|yarim;ek|{r}\\ayarlar.json;kutu|bir;ac|;kutu|yeni;yaz|baska;ilk|;kutu|don;sekme|1;kutu|yonetim;yaz|sefe;sekme|0;kutu|son;sekme|1;kutu|sef;sekme|0;ac|;kutu|yenidon;gonder|" + (soz("x") + SON).replace(";", "\n") + ";yaz|sonraki;bekle|2500;kutu|kuruldu;ac|;kutu|bos",
         ["kutu bir: yarim | ayarlar.json", "kutu yeni:  | \n", "kutu don: yarim | ayarlar.json", "kutu yonetim:  | \n", "kutu son: yarim | ayarlar.json", "kutu sef: sefe | \n", "kutu yenidon: baska | \n", "kutu kuruldu: sonraki | \n", "kutu bos:  | \n"]),
@@ -73,6 +83,10 @@ SENARYO = {
     # Icarus sekmesi: soru küçük sohbette cevaplanır, kayıt seçilip konuşulur, değişiklik geri alınır, öteki sekmedeki sohbet yerinde kalır
     "icarus": (None, "ilk|;bekle|500;yaz|yarım yazı;tikla|221,29;bekle|900;cek|{c}.bmp;dokyazi|;gonder|" + (AC + soz("Tamam, kaydettim." + m.bolum({"op": "approve", "id": "f-5"})) + SON).replace(";", "\n") + ";bekle|3500;kayitlar|onay;cek|{c}-cevap.bmp;blok|hafiza-geri,hafiza;bekle|900;kayitlar|geri;dokyazi|;tikla|100,137;bekle|500;cek|{c}-liste.bmp;tikla|500,349;bekle|400;cek|{c}-hafiza.bmp;dokyazi|;ara|çay;kayitlar|ara;ara|;menu|model;bekle|500;cek|{c}-model.bmp;menu|;boy|820x600;bekle|400;cek|{c}-dar.bmp;sayfa|hafiza;bekle|300;cek|{c}-dar-liste.bmp;sayfa|ana;bekle|500;cek|{c}-dar-ana.bmp;menu|model;bekle|400;cek|{c}-dar-model.bmp;menu|;liste|hafiza;tikla|148,29;bekle|500;liste|sohbet;cek|{c}-sohbet.bmp",
         ["Kahveyi sütlü seviyor” diye not", "180 Hz yenileme hızına sahip” kaydına bakıyoruz.", "kayit onay: Tercihlerin  1", "Geri alındı", "kayit geri: Sorularım  2", "kayit ara: Çayı", "liste hafiza: Hafıza sohbetleri", "liste sohbet: Simge aralığını düzelt"]),
+    # Yeni kullanıcı: Claude bağlı, Codex girişsiz, Gemini kurulu değil; panelde düğmeleri, modellerde durumları görünür
+    "giris": (None, "bekle|900;menu|limit;bekle|500;cek|{c}.bmp;menu|model;bekle|500;cek|{c}-model.bmp;secenekler|;menu|", ["giriş yapılmadı", "kurulu değil"]),
+    # Dil satırı: İngilizceye geçer, geri döner; sohbet adı çevrilmez
+    "dil": (None, "bekle|900;sekme|2;bekle|600;cek|{c}-tr.bmp;dil|en;bekle|300;cek|{c}-en.bmp;tikla|100,235;bekle|300;cek|{c}-geri.bmp;dil|en2;sekme|0;bekle|300;liste|en;dil|tr", ["dil en: Version", "dil en2: Version", "liste en: Simge aralığını düzelt | now", "dil tr: Sürüm"]),
     # Hafıza sayfası: süzme, hızlı ekleme, elle düzeltme ve arşiv (geri alınır), geçtiği konuşma, konular, eski konuşmalarda arama
     "hafiza": (None, "bekle|900;sekme|2;bekle|500;sayfa|hafiza;bekle|700;cek|{c}.bmp;tur|preference;bekle|200;kayitlar|tur;tur|;proje|sohbet;bekle|200;kayitlar|proje;cek|{c}-proje.bmp;proje|;tikla|1070,152;bekle|400;cek|{c}-projeler.bmp;tikla|500,600;tikla|600,234;bekle|300;tikla|600,110;yaz|Kullanıcı deniz sever.\n;bekle|900;gerisoz|ekle;kayitlar|ekle;gerial|;bekle|900;kayitlar|eklegeri;"
         "elle|duzenle,Uygulamada;bekle|300;cek|{c}-duzenle.bmp;elle|kaydet,Uygulamada,Kullanıcı yeni tasarımı seçti.;bekle|900;kayitlar|duzelt;cek|{c}-geri.bmp;elle|arsivle,Yeni tasarımı;bekle|900;gerisoz|arsiv;kayitlar|arsiv;elle|arsivle,Kahveyi;bekle|900;gerisoz|ret;"
@@ -141,17 +155,21 @@ def yonetim_kur(mo, ev, soruyor):
 def dene(ad):
     hazirlik, adimlar, aranan = SENARYO[ad]
     ev = tempfile.mkdtemp(prefix="sohbet-arayuz-"); klasor = os.path.join(ev, "Dock"); os.mkdir(klasor)
-    if ad in ("menu", "efor", "icarus", "resim", "isler", "gecis", "modeller", "hafiza"): tohum(ev)
+    if ad in ("menu", "efor", "icarus", "resim", "isler", "gecis", "modeller", "hafiza", "giris"): tohum(ev)
     if ad == "resim":
         ciz = "Add-Type -A System.Drawing;foreach($x in @('genis.png',1015,615),@('dik.jpg',500,1100)){$b=New-Object Drawing.Bitmap $x[1],$x[2];$g=[Drawing.Graphics]::FromImage($b);$g.Clear('SteelBlue');$g.FillEllipse([Drawing.Brushes]::Gold,50,50,300,300);$g.Dispose();$b.Save((Join-Path $env:R $x[0]),$(if($x[0] -like '*.png'){[Drawing.Imaging.ImageFormat]::Png}else{[Drawing.Imaging.ImageFormat]::Jpeg}))}"
         subprocess.run(["powershell", "-NoProfile", "-Command", ciz], env={**os.environ, "R": ev}, check=True)
         open(os.path.join(ev, "uzun adlı bir rapor, satıra sığmaz 2026.pdf"), "w").write("x")
-    ic = m.Icarus(ev) if ad in ("devam", "icarus", "isler", "hafiza", "bolum") else None
+    if ad == "giris":
+        an = int(time.time() * 1000); y = os.path.join(ev, "kota.json"); v = json.load(open(y, encoding="utf-8"))
+        v["codex"] = {"pencereler": [], "an": an, "giris": False, "bekliyor": False}; v["antigravity"] = {"pencereler": [], "an": an, "kurulu": False}; json.dump(v, open(y, "w", encoding="utf-8"))
+        y = os.path.join(ev, "modeller.json"); v = json.load(open(y, encoding="utf-8")); v["codex"]["liste"] = []; v["antigravity"]["liste"] = []; json.dump(v, open(y, "w", encoding="utf-8"))
+    ic = m.Icarus(ev) if ad in ("devam", "icarus", "isler", "hafiza", "bolum", "dil") else None
     mo = m.Motor(ev, **({"ICARUS_HOME": ic.ev} if ic else {})); c = os.path.join(CIKTI, ad)
     try:
         s = mo.iste("gonder", metin=hazirlik or soz("a") + SON, saglayici="sahte", izin="auto", klasor=klasor)["sonuc"]["sohbet"]
         mo.iste("duzenle", sohbet=s, ad="Simge aralığını düzelt")
-        mo.bekle({"izin": "soru", "soru": "soru", "sira": "metin", "araya": "metin", "hemen": "metin"}.get(ad, "bitti"), s, 40)
+        mo.bekle({"izin": "soru", "soru": "soru", "sira": "metin", "araya": "metin", "enter": "metin", "hemen": "metin", "arka": "arka"}.get(ad, "bitti"), s, 40)
         if ad == "gecis":
             for a, e in (("Bir", "low"), ("İki", "medium")): mo.iste("yonetim_yaz", ad=a, saglayici="claude", model="opus", efor=e)
         if ad in ("yonetim", "klasor", "tasima", "hareket"): adimlar = adimlar.replace("{yonetici}", yonetim_kur(mo, ev, ad == "yonetim"))

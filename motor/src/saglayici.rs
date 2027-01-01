@@ -102,10 +102,27 @@ fn claude_komutu(hesap: Option<&Path>) -> Option<Command> {
 }
 
 /// Tarayıcıda giriş sayfası açar ve onayı bekler.
-pub fn giris_komutu(hesap: &Path) -> Option<Command> {
-    let mut k = claude_komutu(Some(hesap))?;
-    k.args(["auth", "login", "--claudeai"]);
+pub fn giris_komutu(saglayici: &str, hesap: Option<&Path>) -> Option<Command> {
+    let (mut k, a): (_, &[&str]) = match saglayici {
+        "claude" => (claude_komutu(hesap)?, &["auth", "login", "--claudeai"]),
+        "codex" => (Command::new(codex_yolu()?), &["login"]),
+        "antigravity" => (Command::new(yolda("agy.exe")?), &["login"]),
+        _ => return None,
+    };
+    k.args(a);
     Some(k)
+}
+
+/// Terminaldeki hesapta giriş yapılmış mı; üç program da sonucu çıkış koduyla söyler. Çalıştırılamadıysa yok.
+pub fn giris_yapilmis(saglayici: &str) -> Option<bool> {
+    use std::os::windows::process::CommandExt;
+    let (mut k, a): (_, &[&str]) = match saglayici {
+        "claude" => (claude_komutu(None)?, &["auth", "status"]),
+        "codex" => (Command::new(codex_yolu()?), &["login", "status"]),
+        "antigravity" => (Command::new(yolda("agy.exe")?), &["login", "--status"]),
+        _ => return None,
+    };
+    k.args(a).stdin(std::process::Stdio::null()).creation_flags(0x0800_0000).output().ok().map(|c| c.status.success())
 }
 
 /// Kotayı iş çalıştırmadan soran komut; kota harcamaz.

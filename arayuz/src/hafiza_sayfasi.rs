@@ -80,7 +80,7 @@ impl Uygulama {
             if konu {
                 let mut d = u.d.borrow_mut();
                 let Some(k) = d.h.konular.iter().find(|k| k["title"] == id.as_str()) else { return };
-                let o = Okunan { ad: m(k, "title").into(), alt: format!("{} konuşmadan derlendi", k["sessions"]), konu: isaretsiz(m(k, "text")), sozler: Vec::new(), bas: 0, son: 0 };
+                let o = Okunan { ad: m(k, "title").into(), alt: trf!("{} konuşmadan derlendi", k["sessions"]), konu: isaretsiz(m(k, "text")), sozler: Vec::new(), bas: 0, son: 0 };
                 d.h.okunan = Some(o);
                 drop(d);
                 u.icarus_ciz();
@@ -104,7 +104,7 @@ impl Uygulama {
         let ekleme = islem["op"] == "add";
         self.iste("hafiza_yap", json!({"islem": islem}), move |u, r| match r {
             Ok(v) => {
-                let soz = match m(&v, "op") { "add" => "Aklımda", "edit" => "Düzelttim", "reject" => "Kaydetmedim", _ => "Eskiye ayırdım" };
+                let soz = tr(match m(&v, "op") { "add" => "Aklımda", "edit" => "Düzelttim", "reject" => "Kaydetmedim", _ => "Eskiye ayırdım" });
                 { let mut d = u.d.borrow_mut(); d.h.geri = v["geri"].clone(); d.h.duzenlenen.clear() }
                 let Some(p) = u.p.upgrade() else { return };
                 if ekleme { p.set_hafiza_yeni("".into()) }
@@ -130,7 +130,7 @@ impl Uygulama {
         let (ad, alt, soz) = {
             let d = self.d.borrow();
             let k = d.isler.iter().chain(&d.h.bulunan.1).find(|k| k["id"] == id);
-            (k.map_or("Eski konuşma", |k| m(k, "ad")).to_string(), k.map_or(String::new(), |k| icarus::kisa(m(k, "an"))), duz(soz).to_lowercase())
+            (k.map_or(tr("Eski konuşma"), |k| icarus::ad(m(k, "ad"))).to_string(), k.map_or(String::new(), |k| icarus::kisa(m(k, "an"))), duz(soz).to_lowercase())
         };
         self.iste("eski_oku", json!({"konusma": id}), move |u, r| match r {
             Ok(v) => {
@@ -179,21 +179,21 @@ impl Uygulama {
                 let t = isaretsiz(m(k, "text"));
                 let ilk = t.lines().find_map(|s| s.trim().strip_prefix("- ")).unwrap_or_default().replace("**", "").replace('`', "");
                 let gun: Vec<&str> = m(k, "updated").split('-').collect();
-                Kayit { id: m(k, "title").into(), metin: m(k, "title").into(), alt: ilk.into(), sag: if let [_, a, g] = gun[..] { slint::format!("{g}.{a}") } else { "".into() }, ..Default::default() }
+                Kayit { id: m(k, "title").into(), metin: m(k, "title").into(), alt: ilk.into(), sag: if let [_, a, g] = gun[..] { icarus::gun_ay(g.parse().unwrap_or(0), a.parse().unwrap_or(0)).into() } else { "".into() }, ..Default::default() }
             }).collect(),
             "eski" => {
                 let satir = |k: &Value| Kayit { id: m(k, "id").into(), metin: m(k, "ad").into(), alt: m(k, "alt").into(), sag: icarus::kisa(m(k, "an")).into(), ..Default::default() };
                 let adinda: Vec<Kayit> = d.isler.iter().filter(|k| gecer(k, &["ad", "alt"])).map(satir).collect();
                 if d.aranan.is_empty() { adinda } else {
                     let icinde: Vec<Kayit> = h.bulunan.1.iter().filter(|k| h.bulunan.0 == d.aranan && !adinda.iter().any(|a| a.id == m(k, "id"))).map(satir).collect();
-                    let grup = |ad: &str, l: Vec<Kayit>| (!l.is_empty()).then(|| baslik(&format!("{ad}  {}", l.len()))).into_iter().chain(l);
+                    let grup = |ad: &str, l: Vec<Kayit>| (!l.is_empty()).then(|| baslik(&format!("{}  {}", tr(ad), l.len()))).into_iter().chain(l);
                     grup("Adında ya da özetinde geçenler", adinda).chain(grup("Konuşma içinde geçenler", icinde)).collect()
                 }
             }
             _ => {
                 let mut l = icarus::gruplar(&d.hafiza, &d.hafiza_sorular, &d.aranan, &h.tur, &h.proje);
                 for k in l.iter_mut().filter(|k| !k.konusma.is_empty()) {
-                    k.konusma_ad = d.isler.iter().find(|i| i["id"] == k.konusma.as_str()).map_or("Konuşmayı oku", |i| m(i, "ad")).into();
+                    k.konusma_ad = d.isler.iter().find(|i| i["id"] == k.konusma.as_str()).map_or(tr("Konuşmayı oku"), |i| icarus::ad(m(i, "ad"))).into();
                 }
                 l
             }
@@ -205,7 +205,7 @@ impl Uygulama {
         // Süre ve "Kopyala" satırı açık sohbete aittir, burada olmaz
         for (i, k) in o.sozler[o.bas..o.son].iter().enumerate() { b.extend(bloklar::kayit(k, i, &Acik::default()).into_iter().filter(|b| b.tur != "alt")) }
         if o.son < o.sozler.len() { b.push(yazi::blok("sonra", "")) }
-        if b.is_empty() { b.push(yazi::blok("not", "Bu konuşmanın sözleri saklanmamış.")) }
+        if b.is_empty() { b.push(yazi::blok("not", tr("Bu konuşmanın sözleri saklanmamış."))) }
         p.set_hafiza_okunan_alt(o.alt.as_str().into());
         p.set_hafiza_okunan(ModelRc::new(VecModel::from(b)));
         p.set_hafiza_okunan_ad(o.ad.as_str().into());

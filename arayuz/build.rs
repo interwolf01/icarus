@@ -6,5 +6,8 @@ fn main() {
     let durum = std::process::Command::new("windres").args(["simge/simge.rc", "-O", "coff", "-o", &cikti]).status();
     assert!(durum.expect("windres bulunamadı").success(), "windres simgeyi derleyemedi");
     println!("cargo:rustc-link-arg-bins={cikti}");
-    slint_build::compile_with_config("ui/sohbet.slint", slint_build::CompilerConfiguration::new().with_style("fluent-dark".into())).unwrap();
+    println!("cargo:rerun-if-changed=ceviri");
+    let ayar = slint_build::CompilerConfiguration::new().with_style("fluent-dark".into())
+        .with_bundled_translations("ceviri").with_default_translation_context(slint_build::DefaultTranslationContext::None);
+    slint_build::compile_with_config("ui/sohbet.slint", ayar).unwrap();
 }

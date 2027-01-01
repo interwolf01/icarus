@@ -131,6 +131,12 @@ fn kaynak(sag: &str, hesap: &str) -> String {
     if hesap.is_empty() { sag.into() } else { format!("{sag}:{hesap}") }
 }
 
+/// Giriş ya da kurulum bekleyen kaynak, kullanıcı dönünce hemen görünsün diye sık sorulur.
+fn eskidi(k: &Value, ms: u64) -> bool {
+    let ms = if k["giris"] == false || k["kurulu"] == false { 15_000 } else { ms };
+    k["an"].as_u64().is_none_or(|a| simdi().saturating_sub(a) > ms)
+}
+
 fn hesap_var(d: &Durum, hesap: &str) -> bool {
     hesap.is_empty() || d.hesaplar.iter().any(|h| h["id"] == hesap)
 }
@@ -408,7 +414,7 @@ impl Motor {
             }
             "oku" => {
                 let (kayitlar, once) = self.depo.oku(&id, i["adet"].as_u64().unwrap_or(50).clamp(1, 500) as usize, i["once"].as_u64().map(|n| n as usize));
-                let canli = d.calisan.get(&id).map(|c| json!({"parcalar": c.parcalar, "sure_ms": c.basladi.elapsed().as_millis() as u64,
+                let canli = d.calisan.get(&id).map(|c| json!({"parcalar": c.parcalar, "sure_ms": c.basladi.elapsed().as_millis() as u64, "arka": c.arka.unwrap_or(0),
                                                                     "sorular": c.sorular.iter().map(|(g, _)| g).collect::<Vec<_>>()}));
                 let sirada: Vec<&str> = d.kuyruk.iter().filter(|k| k.sohbet == id).map(|k| k.metin.as_str()).collect();
                 Ok(json!({"bilgi": self.ozet(&d, &id), "kayitlar": kayitlar, "once": once, "canli": canli, "sirada": sirada,
@@ -424,7 +430,7 @@ impl Motor {
                 let k = d.kota.clone();
                 let mut l = vec![("codex", String::new()), ("claude", String::new())];
                 l.extend(d.hesaplar.iter().filter_map(|h| Some(("claude", h["id"].as_str()?.to_string()))));
-                l.retain(|(s, h)| i["yenile"] == true || k[kaynak(s, h)]["an"].as_u64().is_none_or(|a| simdi().saturating_sub(a) > 120_000));
+                l.retain(|(s, h)| i["yenile"] == true || eskidi(&k[kaynak(s, h)], 120_000));
                 drop(d);
                 l.into_iter().for_each(|(s, h)| self.kotayi_sor(s, h));
                 self.agy_kotasi();
@@ -523,7 +529,7 @@ impl Motor {
                 // Yarım kalan hesap varken ikincisi açılmaz, onun girişi yeniden başlar
                 if let Some(h) = d.hesaplar.iter().filter_map(|h| h["id"].as_str()).find(|h| !self.giris_var(h)).map(String::from) {
                     drop(d);
-                    self.giris(h.clone());
+                    self.giris("claude", h.clone());
                     return Ok(h.into());
                 }
                 if d.hesaplar.len() >= 5 { return Err("En çok 5 ek hesap olabilir.".into()) }
@@ -538,7 +544,7 @@ impl Motor {
                 d.hesaplar.push(json!({"id": h, "ad": ad}));
                 self.ayar_yaz(&mut d, true)?;
                 drop(d);
-                self.giris(h.clone());
+                self.giris("claude", h.clone());
                 Ok(h.into())
             }
             // Yalnız girişi yapılmamış, yani boş hesap: içinde oturum olan silinmez
@@ -549,7 +555,7 @@ impl Motor {
                 d.hesaplar.retain(|x| x["id"] != h.as_str());
                 if let Some(k) = d.kota.as_object_mut() { k.remove(&kaynak("claude", &h)); }
                 let a = self.ayar_yaz(&mut d, true)?;
-                self.girisi_kes(&d, &h);
+                self.girisi_kes(&d, &kaynak("claude", &h));
                 drop(d);
                 let _ = std::fs::remove_dir_all(self.hesap_yolu(&h));
                 Ok(a)
@@ -557,8 +563,10 @@ impl Motor {
             "hesap_giris" => {
                 let h = s("hesap");
                 if !hesap_var(&d, &h) { return Err("Bu Claude hesabı yok.".into()) }
+                let sag = match i["saglayici"].as_str() { None | Some("claude") => "claude", Some("codex") if h.is_empty() => "codex", Some("antigravity") if h.is_empty() => "antigravity", _ => return Err("Bu programda giriş buradan yapılamıyor.".into()) };
                 drop(d);
-                self.giris(h);
+                if saglayici::giris_komutu(sag, None).is_none() { self.kurulu_degil(sag); return Err("Bu program kurulu değil.".into()) }
+                self.giris(sag, h);
                 Ok(true.into())
             }
             "kapat" => {
@@ -665,7 +673,7 @@ impl Motor {
     fn gonder(self: &Arc<Self>, d: &mut Durum, i: &Value, mut id: String, ekler: Vec<String>) -> Result<Value, String> {
         let metin = i["metin"].as_str().unwrap_or_default().trim().to_string();
         if metin.is_empty() { return Err("Boş mesaj.".into()) }
-        if (i["araya"] == true || arkada_bekliyor(d, &id, i)) && ekler.is_empty() && self.araya(d, &id, &metin) { return Ok(json!({"sohbet": id, "durum": "araya"})) }
+        if (i["araya"] == true && ayni_secim(d, &id, i) || arkada_bekliyor(d, &id, i)) && ekler.is_empty() && self.araya(d, &id, &metin) { return Ok(json!({"sohbet": id, "durum": "araya"})) }
         let yeni = id.is_empty();
         let mut b = if yeni {
             id = yeni_kimlik();
@@ -757,11 +765,14 @@ impl Motor {
 
     /// `agy` kotayı yanıtla birlikte vermiyor; ayrıca sorulur.
     fn agy_kotasi(self: &Arc<Self>) {
-        if self.kilit().kota["antigravity"]["an"].as_u64().is_some_and(|a| simdi().saturating_sub(a) < 300_000) { return }
-        let Some(agy) = saglayici::yolda("agy.exe") else { return };
+        if !eskidi(&self.kilit().kota["antigravity"], 300_000) { return }
+        let Some(agy) = saglayici::yolda("agy.exe") else { return self.kurulu_degil("antigravity") };
         let mut k = std::process::Command::new(agy);
         k.arg("usage");
-        self.arkada_sor("kota", k, String::new(), saglayici::model_satiri, 20, |m, c| m.kota_yaz("antigravity", saglayici::agy_kota(c)));
+        self.arkada_sor("kota", k, String::new(), saglayici::model_satiri, 20, |m, c| match saglayici::agy_kota(c) {
+            l if l.as_array().is_some_and(|l| l.is_empty()) => m.giris_bak("antigravity"),
+            l => m.kota_yaz("antigravity", l),
+        });
     }
 
     fn hesap_yolu(&self, hesap: &str) -> PathBuf { self.depo.ev.join("hesaplar").join(hesap) }
@@ -776,53 +787,74 @@ impl Motor {
     }
 
     /// Kullanıcı tarayıcıda onaylayınca biter; vazgeçerse 5 dakika sonra kapanır.
-    fn giris(self: &Arc<Self>, hesap: String) {
-        let Some(k) = saglayici::giris_komutu(&self.hesap_yolu(&hesap)) else { return };
+    fn giris(self: &Arc<Self>, sag: &'static str, hesap: String) {
+        let yol = (!hesap.is_empty()).then(|| self.hesap_yolu(&hesap));
+        let Some(k) = saglayici::giris_komutu(sag, yol.as_deref()) else { return };
         // Sekmeyi kapatıp yeniden basan beklemesin: eskisi kapanır, sayfa yeniden açılır
-        let ad = format!("giris:{hesap}:{}", yeni_kimlik());
-        self.girisi_kes(&self.kilit(), &hesap);
-        let (bu, h) = (ad.clone(), hesap.clone());
+        let kim = kaynak(sag, &hesap);
+        let ad = format!("giris:{kim}|{}", yeni_kimlik());
+        self.girisi_kes(&self.kilit(), &kim);
+        let (bu, kim2) = (ad.clone(), kim.clone());
         self.arkada_sor(&ad, k, String::new(), |_| false, 300, move |m, _| {
+            let oldu = if hesap.is_empty() { saglayici::giris_yapilmis(sag) == Some(true) } else { m.giris_var(&hesap) };
             let mut d = m.kilit();
-            if !hesap_var(&d, &hesap) || d.soruluyor.keys().any(|k| *k != bu && k.starts_with(&format!("giris:{hesap}:"))) { return }
-            let kim = |y: PathBuf| depo::json_oku(&y).and_then(|v| v["oauthAccount"]["accountUuid"].as_str().map(String::from));
-            let terminal = std::env::var_os("USERPROFILE").and_then(|u| kim(PathBuf::from(u).join(".claude.json")));
-            let durum = if !m.giris_var(&hesap) { "olmadi" } else if terminal.is_some() && kim(m.hesap_yolu(&hesap).join(".claude.json")) == terminal { "ayni" } else { "oldu" };
-            m.yay(&mut d, json!({"olay": "giris", "hesap": hesap, "durum": durum}));
+            if !hesap_var(&d, &hesap) || d.soruluyor.keys().any(|k| *k != bu && k.starts_with(&format!("giris:{kim}|"))) { return }
+            let sahip = |y: PathBuf| depo::json_oku(&y).and_then(|v| v["oauthAccount"]["accountUuid"].as_str().map(String::from));
+            let terminal = std::env::var_os("USERPROFILE").and_then(|u| sahip(PathBuf::from(u).join(".claude.json")));
+            let durum = if !oldu { "olmadi" } else if !hesap.is_empty() && terminal.is_some() && sahip(m.hesap_yolu(&hesap).join(".claude.json")) == terminal { "ayni" } else { "oldu" };
+            m.yay(&mut d, json!({"olay": "giris", "saglayici": sag, "hesap": hesap, "durum": durum}));
             d.soruluyor.remove(&bu);
+            if !oldu { return m.giris_yok(&mut d, &kim) }
+            // Limit gelene dek "giriş yapılmadı" yazısı kalmasın
+            d.kota[&kim] = json!({"pencereler": []});
+            let v = json!({"olay": "kota", "saglayici": kim, "kota": d.kota[&kim]});
+            m.yay(&mut d, v);
             drop(d);
-            m.kotayi_sor("claude", hesap);
+            if hesap.is_empty() { m.modelleri_sor(sag) }
+            if sag == "antigravity" { m.agy_kotasi() } else { m.kotayi_sor(sag, hesap) }
         });
-        self.giris_yok(&mut self.kilit(), &h);
+        self.giris_yok(&mut self.kilit(), &kim2);
     }
 
     /// Claude'un kimlik dosyası; yalnız varlığına bakılır, içi okunmaz.
     fn giris_var(&self, hesap: &str) -> bool { self.hesap_yolu(hesap).join(".credentials.json").is_file() }
 
-    fn girisi_kes(&self, d: &Durum, hesap: &str) {
-        let bas = format!("giris:{hesap}:");
+    fn girisi_kes(&self, d: &Durum, kim: &str) {
+        let bas = format!("giris:{kim}|");
         d.soruluyor.iter().filter(|(k, _)| k.starts_with(&bas)).filter_map(|(_, k)| k.upgrade()).for_each(|k| k.kapat());
     }
 
-    fn giris_yok(&self, d: &mut Durum, hesap: &str) {
-        let (ad, bas) = (kaynak("claude", hesap), format!("giris:{hesap}:"));
+    fn giris_yok(&self, d: &mut Durum, ad: &str) {
+        let bas = format!("giris:{ad}|");
         let bekliyor = d.soruluyor.keys().any(|k| k.starts_with(&bas));
-        d.kota[&ad] = json!({"pencereler": [], "an": simdi(), "giris": false, "bekliyor": bekliyor});
-        let v = json!({"olay": "kota", "saglayici": ad, "kota": d.kota[&ad]});
+        d.kota[ad] = json!({"pencereler": [], "an": simdi(), "giris": false, "bekliyor": bekliyor});
+        let v = json!({"olay": "kota", "saglayici": ad, "kota": d.kota[ad]});
         self.yay(d, v);
+    }
+
+    /// Limit gelmedi: sebebi girişin olmaması mı?
+    fn giris_bak(&self, sag: &str) {
+        if saglayici::giris_yapilmis(sag) == Some(false) { self.giris_yok(&mut self.kilit(), sag) }
+    }
+
+    fn kurulu_degil(&self, sag: &str) {
+        let mut d = self.kilit();
+        d.kota[sag] = json!({"pencereler": [], "an": simdi(), "kurulu": false});
+        let v = json!({"olay": "kota", "saglayici": sag, "kota": d.kota[sag]});
+        self.yay(&mut d, v);
     }
 
     fn kotayi_sor(self: &Arc<Self>, sag: &'static str, hesap: String) {
         let yol = (!hesap.is_empty()).then(|| self.hesap_yolu(&hesap));
-        let Some((k, girdi)) = saglayici::kota_komutu(sag, yol.as_deref()) else { return };
+        let Some((k, girdi)) = saglayici::kota_komutu(sag, yol.as_deref()) else { if hesap.is_empty() { self.kurulu_degil(sag) } return };
         let ad = kaynak(sag, &hesap);
         self.arkada_sor(&format!("kota:{ad}"), k, girdi, saglayici::kota_satiri, 20, move |m, c| match saglayici::kota_oku(c) {
             Some((_, false)) => {
                 let mut d = m.kilit();
-                if hesap.is_empty() || hesap_var(&d, &hesap) { m.giris_yok(&mut d, &hesap) } // bu sırada silinmiş olabilir
+                if hesap.is_empty() || hesap_var(&d, &hesap) { m.giris_yok(&mut d, &ad) } // bu sırada silinmiş olabilir
             }
             Some((p, true)) => m.kota_yaz(&ad, p),
-            None => {}
+            None => if sag == "codex" { m.giris_bak(sag) },
         });
     }
 
@@ -1089,7 +1121,11 @@ impl Motor {
                         continue;
                     }
                     Olay::Arka(n) => {
-                        if let Some(c) = self.kilit().calisan.get_mut(id) { c.arka = *n }
+                        {
+                            let mut d = self.kilit();
+                            if let Some(c) = d.calisan.get_mut(id) { c.arka = *n }
+                            self.yay(&mut d, json!({"olay": "arka", "sohbet": id, "sayi": n.unwrap_or(0)}));
+                        }
                         if *n == Some(0) { self.arka_bitti(id, &s.kume) }
                         continue;
                     }
@@ -1304,15 +1340,15 @@ fn sirasi(d: &Durum, id: &str) -> Value {
 
 /// Claude yalnız arka plan işini bekliyorsa ve seçimler aynıysa yeni mesaj sırada beklemez, açık oturuma gider.
 fn arkada_bekliyor(d: &Durum, id: &str, i: &Value) -> bool {
-    d.calisan.get(id).is_some_and(|c| c.arka.is_some()) && ayni_secim(d, id, i) && !d.kuyruk.iter().any(|x| x.sohbet == id)
+    d.calisan.get(id).is_some_and(|c| c.arka.is_some() && !c.hep) && ayni_secim(d, id, i) && !d.kuyruk.iter().any(|x| x.sohbet == id)
 }
 
-/// Süren iş sohbetin şimdiki seçimleriyle mi çalışıyor ve kullanıcı ona "hep" izni vermemiş mi?
+/// Süren iş sohbetin şimdiki seçimleriyle mi çalışıyor?
 fn ayni_secim(d: &Durum, id: &str, i: &Value) -> bool {
     let (Some(c), Some(b)) = (d.calisan.get(id), d.sohbetler.get(id)) else { return false };
     // Verilmeyen seçim sohbetin şimdiki hâlinden gelir: izin sonradan daraltıldıysa mesaj eski izinle çalışmasın
     let ayni = |k: &str| i[k].as_str().or(b[k].as_str()).unwrap_or_default() == c.bilgi[k].as_str().unwrap_or_default();
-    !c.hep && ["saglayici", "model", "efor", "izin", "klasor", "hesap"].iter().all(|k| ayni(k)) && i["eklentiler"].as_bool().or(b["eklentiler"].as_bool()) == c.bilgi["eklentiler"].as_bool()
+    ["saglayici", "model", "efor", "izin", "klasor", "hesap"].iter().all(|k| ayni(k)) && i["eklentiler"].as_bool().or(b["eklentiler"].as_bool()) == c.bilgi["eklentiler"].as_bool()
 }
 
 fn anahtar_uret() -> String {

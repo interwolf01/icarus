@@ -44,7 +44,7 @@ export global Tema {
 // `sag`: başlıkta limit, favoride kısayol. `yer`: kaynağın listedeki yeri (menünün solundan atlamak için)
 export struct Secenek { id: string, ad: string, alt: string, saglayici: string, baslik: bool, sag: string, favori: bool, gizli: bool }
 export struct Limit { ad: string, oran: float, yazi: string, kalan: string }
-export struct Kaynak { id: string, ad: string, alt: string, saglayici: string, not: string, giris: bool, bekliyor: bool, yer: length, limitler: [Limit] }
+export struct Kaynak { id: string, ad: string, alt: string, saglayici: string, not: string, giris: bool, bekliyor: bool, kurulsuz: bool, yer: length, limitler: [Limit] }
 // `bolum`: kapatılabilen bölüm başlığı (id `bolum:…`). `derin`: Devam edileceklerin içindeki klasör ve sohbetleri. `kapaniyor`: küçülüp listeden çıkacak
 // `grup`: içinde durduğu klasör (`grup:id`), klasör başlığında kendisi. `simge`: sohbetin durumu
 export struct Sohbet { id: string, ad: string, sag: string, canli: bool, baslik: bool, sonra: bool, dis: bool, sabit: bool, isaretli: bool, grup: string, kapali: bool, simge: string, bolum: bool, derin: bool, kapaniyor: bool }
@@ -229,7 +229,7 @@ component BlokGor inherits VerticalLayout {
         HorizontalLayout {
             height: 28px;
             Text { text: b.sag; font-size: 12px; color: Tema.soluk; vertical-alignment: center; horizontal-stretch: 1; }
-            InceDugme { ad: "Kopyala"; bas => { root.bas("kopyala", b.metin); } }
+            InceDugme { ad: @tr("Kopyala"); bas => { root.bas("kopyala", b.metin); } }
         }
         MetinKutusu { metin: b.metin; en-cok: 480px; }
     }
@@ -257,9 +257,9 @@ component BlokGor inherits VerticalLayout {
                 property <length> adim: b.resimler.length == 1 ? 1000px : 80px;
                 property <int> sira: max(1, floor((self.width + 8px) / self.adim));
                 height: b.resimler.length == 1 ? b.resimler[0].height * 1phx + 6px : ceil(b.resimler.length / self.sira) * 80px;
-                for r[i] in b.resimler: Image { x: mod(i, parent.sira) * parent.adim; y: 4px + floor(i / parent.sira) * parent.adim; width: r.width * 1phx; height: r.height * 1phx; source: r; accessible-role: image; accessible-label: "Eklenen resim"; }
+                for r[i] in b.resimler: Image { x: mod(i, parent.sira) * parent.adim; y: 4px + floor(i / parent.sira) * parent.adim; width: r.width * 1phx; height: r.height * 1phx; source: r; accessible-role: image; accessible-label: @tr("Eklenen resim"); }
             }
-            if b.sag != "": Text { text: "Ek: " + b.sag; color: Tema.ikincil; font-size: 12px; wrap: word-wrap; }
+            if b.sag != "": Text { text: @tr("Ek: ") + b.sag; color: Tema.ikincil; font-size: 12px; wrap: word-wrap; }
         }
         }
     }
@@ -289,7 +289,7 @@ component BlokGor inherits VerticalLayout {
                 HorizontalLayout {
                     height: 26px;
                     Text { text: b.sag; font-size: 12px; font-weight: 600; color: b.dugme != "" ? Tema.vurgu : Tema.ikincil; vertical-alignment: center; horizontal-stretch: 1; }
-                    if b.dugme != "": InceDugme { ad: b.dugme; accessible-label: "Geri al: " + b.metin; bas => { root.bas("hafiza-geri", b.id); } }
+                    if b.dugme != "": InceDugme { ad: b.dugme; accessible-label: @tr("Geri al: ") + b.metin; bas => { root.bas("hafiza-geri", b.id); } }
                 }
                 Text { text: b.metin; font-size: 13px; color: Tema.metin; wrap: word-wrap; }
             }
@@ -299,7 +299,7 @@ component BlokGor inherits VerticalLayout {
     if b.tur == "alt": HorizontalLayout {
         height: 30px; alignment: start; spacing: 6px;
         Text { text: b.metin; font-size: 12px; color: Tema.soluk; vertical-alignment: center; }
-        VerticalLayout { alignment: center; InceDugme { ad: "Kopyala"; bas => { root.bas("yanit-kopyala", b.id); } } }
+        VerticalLayout { alignment: center; InceDugme { ad: @tr("Kopyala"); bas => { root.bas("yanit-kopyala", b.id); } } }
     }
     if b.tur == "not" || b.tur == "hata": VerticalLayout { padding-top: 6px; padding-bottom: 6px; SecilirYazi { text: b.metin; color: b.tur == "hata" ? Tema.hata : Tema.soluk; font-size: 13px; } }
     if b.tur == "canli": HorizontalLayout {
@@ -313,9 +313,9 @@ component BlokGor inherits VerticalLayout {
         if b.sag != "": MetinKutusu { metin: b.sag; sar: true; en-cok: 260px; }
         HorizontalLayout {
             spacing: 8px; alignment: start;
-            YaziDugme { ana: true; ad: "Bir kez izin ver"; bas => { root.bas("izin", b.id); } }
-            YaziDugme { ad: "Bu yanıtta hep izin ver"; bas => { root.bas("hep", b.id); } }
-            YaziDugme { ad: "Reddet"; bas => { root.bas("ret", b.id); } }
+            YaziDugme { ana: true; ad: @tr("Bir kez izin ver"); bas => { root.bas("izin", b.id); } }
+            YaziDugme { ad: @tr("Bu yanıtta hep izin ver"); bas => { root.bas("hep", b.id); } }
+            YaziDugme { ad: @tr("Reddet"); bas => { root.bas("ret", b.id); } }
         }
     }
     if b.tur == "soru": VerticalLayout { padding-top: 10px; padding-bottom: 6px; SecilirYazi { text: b.metin; font-weight: 600; } }
@@ -337,36 +337,36 @@ component BlokGor inherits VerticalLayout {
     if b.tur == "soru-alt": HorizontalLayout {
         padding-top: 4px; padding-bottom: 10px; spacing: 8px; alignment: start;
         if b.sag != "": YaziDugme { ana: true; etkin: b.acik; ad: b.sag; bas => { root.bas("soru-gonder", b.id); } }
-        YaziDugme { ad: "Soruyu geç"; bas => { root.bas("ret", b.id); } }
+        YaziDugme { ad: @tr("Soruyu geç"); bas => { root.bas("ret", b.id); } }
     }
     if b.tur == "sira": HorizontalLayout {
         padding-top: 6px; spacing: 8px;
-        Text { text: "Sırada"; font-size: 12px; color: Tema.soluk; vertical-alignment: center; }
+        Text { text: @tr("Sırada"); font-size: 12px; color: Tema.soluk; vertical-alignment: center; }
         Text { text: b.metin; color: Tema.ikincil; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
         InceDugme { ad: b.dugme; accessible-label: b.dugme + ": " + b.metin; bas => { root.bas("sira-hemen", b.id); } }
-        InceDugme { ad: "Düzenle"; bas => { root.bas("sira-duzenle", b.id); } }
-        InceDugme { ad: "Sil"; bas => { root.bas("sira-sil", b.id); } }
+        InceDugme { ad: @tr("Düzenle"); bas => { root.bas("sira-duzenle", b.id); } }
+        InceDugme { ad: @tr("Sil"); bas => { root.bas("sira-sil", b.id); } }
     }
     // Yönetim: sorunun hangi sohbetten geldiği; basınca o sohbet açılır
-    if b.tur == "kimden": Rectangle { height: 36px; InceDugme { x: -7px; y: 10px; ad: b.metin; accessible-label: "Sohbeti aç: " + b.metin; bas => { root.bas("sohbet-ac", b.id); } } }
+    if b.tur == "kimden": Rectangle { height: 36px; InceDugme { x: -7px; y: 10px; ad: b.metin; accessible-label: @tr("Sohbeti aç: ") + b.metin; bas => { root.bas("sohbet-ac", b.id); } } }
     if b.tur == "birlestir": VerticalLayout {
         padding-top: 2px; padding-bottom: 10px; spacing: 8px;
         Text { text: b.metin; color: Tema.metin; font-weight: 600; font-size: 15px; wrap: word-wrap; }
         if b.sag != "": Text { text: b.sag; color: Tema.ikincil; font-size: 13px; wrap: word-wrap; }
         HorizontalLayout {
             spacing: 8px; alignment: start;
-            YaziDugme { ana: true; ad: "Ana dala al"; bas => { root.bas("birlestir", b.id); } }
-            YaziDugme { ad: b.acik ? "Değişiklikleri gizle" : "Değişikliklere bak"; bas => { root.bas("fark-ac", b.id); } }
+            YaziDugme { ana: true; ad: @tr("Ana dala al"); bas => { root.bas("birlestir", b.id); } }
+            YaziDugme { ad: b.acik ? @tr("Değişiklikleri gizle") : @tr("Değişikliklere bak"); bas => { root.bas("fark-ac", b.id); } }
         }
         Kutucuk {
             property <string> kimin: b.id;
             changed kimin => { self.metin = ""; }
-            ipucu: "Olmadıysa nedenini yaz, Enter ile gönder"; ad: "Ana dala alınmama nedeni";
+            ipucu: @tr("Olmadıysa nedenini yaz, Enter ile gönder"); ad: @tr("Ana dala alınmama nedeni");
             onay => { if (self.metin != "") { root.bas("birlestirme", b.id + self.metin); self.metin = ""; } }
         }
     }
-    if b.tur == "once": HorizontalLayout { alignment: center; padding-bottom: 10px; YaziDugme { ad: "Daha eskiyi göster"; bas => { root.bas("once", ""); } } }
-    if b.tur == "sonra": HorizontalLayout { alignment: center; padding-top: 10px; YaziDugme { ad: "Devamını göster"; bas => { root.bas("sonra", ""); } } }
+    if b.tur == "once": HorizontalLayout { alignment: center; padding-bottom: 10px; YaziDugme { ad: @tr("Daha eskiyi göster"); bas => { root.bas("once", ""); } } }
+    if b.tur == "sonra": HorizontalLayout { alignment: center; padding-top: 10px; YaziDugme { ad: @tr("Devamını göster"); bas => { root.bas("sonra", ""); } } }
 }
 
 // Yazı kutusunun ısınan alt kenarı; sürüklenir, ok tuşlarıyla da değişir
@@ -379,7 +379,7 @@ component KorSeridi inherits Rectangle {
     callback sec(int);
     height: 26px;
     accessible-role: slider;
-    accessible-label: "Efor";
+    accessible-label: @tr("Efor");
     accessible-value: root.duzey;
     accessible-action-increment => { root.sec(root.secili + 1); }
     accessible-action-decrement => { root.sec(root.secili - 1); }
@@ -419,7 +419,7 @@ component Menu inherits Rectangle {
     VerticalLayout {
         padding: 5px;
         Rectangle {
-            if root.satirlar.length == 0: Text { text: "Bu adda model yok"; color: Tema.ikincil; }
+            if root.satirlar.length == 0: Text { text: @tr("Bu adda model yok"); color: Tema.ikincil; }
             ListView {
                 for s in root.satirlar: Rectangle {
                     height: s.baslik ? 32px : s.alt != "" ? 48px : 32px;
@@ -495,7 +495,7 @@ component ModelMenu inherits Rectangle {
         VerticalLayout {
             width: 84px; padding: 6px; spacing: 2px; alignment: start;
             for k in root.kaynaklar: Basilir {
-                height: 52px; ad: k.ad + " " + k.alt + " modellerine git";
+                height: 52px; ad: k.ad + " " + k.alt + @tr(" modellerine git");
                 bas => { ma.text = ""; root.ara(""); root.kaysin = false; root.kay = ml.content-y; root.kaysin = true; root.kay = max(-k.yer, min(0px, ml.height - ml.content-height)); }
                 VerticalLayout {
                     alignment: center; spacing: 5px;
@@ -513,11 +513,11 @@ component ModelMenu inherits Rectangle {
             Rectangle {
                 height: 40px;
                 Ikon { x: 14px; text: "\u{E721}"; width: 14px; font-size: 13px; }
-                Text { x: 38px; height: 100%; text: "Model ara"; color: Tema.soluk; vertical-alignment: center; visible: ma.text == ""; }
+                Text { x: 38px; height: 100%; text: @tr("Model ara"); color: Tema.soluk; vertical-alignment: center; visible: ma.text == ""; }
                 ma := TextInput {
                     x: 38px; width: parent.width - 50px; height: 100%; single-line: true; color: Tema.metin; vertical-alignment: center;
                     selection-background-color: #e8542855; selection-foreground-color: Tema.metin;
-                    accessible-role: text-input; accessible-label: "Model ara";
+                    accessible-role: text-input; accessible-label: @tr("Model ara");
                     edited => { ml.content-y = 0; root.ara(self.text); }
                     accepted => { if (!root.yonet && root.satirlar.length > 1) { root.sec(root.satirlar[1].id); } }
                     key-pressed(e) => { if (e.text == Key.Escape) { root.kapat(); return accept; } reject }
@@ -526,7 +526,7 @@ component ModelMenu inherits Rectangle {
             Rectangle { height: 1px; background: Tema.menu-kenar; }
             Rectangle {
                 vertical-stretch: 1;
-                if root.satirlar.length == 0: Text { text: "Bu adda model yok"; color: Tema.ikincil; }
+                if root.satirlar.length == 0: Text { text: @tr("Bu adda model yok"); color: Tema.ikincil; }
                 ml := ListView {
                     x: 6px; width: parent.width - 12px;
                     for s in root.satirlar: Rectangle {
@@ -537,10 +537,10 @@ component ModelMenu inherits Rectangle {
                             Text { text: s.ad; font-weight: 600; color: Tema.metin; vertical-alignment: center; }
                             Text { text: s.alt; font-size: 12px; color: Tema.ikincil; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
                             if !root.yonet: Text { text: s.sag; font-size: 12px; color: Tema.ikincil; vertical-alignment: center; }
-                            if root.yonet: VerticalLayout { alignment: center; Basilir { width: 38px; height: 26px; ad: (s.gizli ? "Hepsini göster: " : "Hepsini gizle: ") + s.ad + " " + s.alt; bas => { root.gizle(s.id); } KucukAnahtar { acik: !s.gizli; } } }
+                            if root.yonet: VerticalLayout { alignment: center; Basilir { width: 38px; height: 26px; ad: (s.gizli ? @tr("Hepsini göster: ") : @tr("Hepsini gizle: ")) + s.ad + " " + s.alt; bas => { root.gizle(s.id); } KucukAnahtar { acik: !s.gizli; } } }
                         }
                         if !s.baslik: st := Basilir {
-                            ad: root.yonet ? (s.gizli ? "Göster: " : "Gizle: ") + s.ad : s.ad + " " + s.alt; secili: !root.yonet && s.id == root.secili; bas => { if (root.yonet) { root.gizle(s.id); } else { root.sec(s.id); } }
+                            ad: root.yonet ? (s.gizli ? @tr("Göster: ") : @tr("Gizle: ")) + s.ad : s.ad + " " + s.alt; secili: !root.yonet && s.id == root.secili; bas => { if (root.yonet) { root.gizle(s.id); } else { root.sec(s.id); } }
                             HorizontalLayout {
                                 padding-left: 32px; padding-right: root.yonet ? 84px : 40px; spacing: 8px;
                                 Text { text: s.ad; color: s.gizli ? Tema.soluk : Tema.metin; font-weight: s.id == root.secili ? 600 : 400; vertical-alignment: center; overflow: elide; }
@@ -553,7 +553,7 @@ component ModelMenu inherits Rectangle {
                                 x: parent.width - (root.yonet ? 78px : 34px); y: 3px; width: 28px; height: 28px;
                                 opacity: s.favori || st.ustunde || self.ustunde || self.border-width > 0 ? 1 : 0;
                                 animate opacity { duration: Tema.kisa; easing: ease-out; }
-                                ad: (s.favori ? "Favoriden çıkar: " : "Favoriye ekle: ") + s.ad; bas => { root.favori(s.id); }
+                                ad: (s.favori ? @tr("Favoriden çıkar: ") : @tr("Favoriye ekle: ")) + s.ad; bas => { root.favori(s.id); }
                                 Ikon { text: s.favori ? "\u{E735}" : "\u{E734}"; font-size: 13px; color: s.favori ? Tema.odak : Tema.ikincil; }
                             }
                         }
@@ -564,10 +564,10 @@ component ModelMenu inherits Rectangle {
             Rectangle {
                 height: 42px;
                 Basilir {
-                    x: 6px; y: 5px; width: parent.width - 12px; height: 32px; ad: root.yonet ? "Bitti" : "Modelleri düzenle"; bas => { root.yonet-degis(); }
+                    x: 6px; y: 5px; width: parent.width - 12px; height: 32px; ad: root.yonet ? @tr("Bitti") : @tr("Modelleri düzenle"); bas => { root.yonet-degis(); }
                     Ikon { x: 10px; width: 16px; text: root.yonet ? "\u{E73E}" : "\u{E713}"; }
                     Text { x: 34px; height: 100%; text: parent.ad; font-size: 13px; color: Tema.metin; vertical-alignment: center; }
-                    Text { x: parent.width - self.width - 10px; height: 100%; text: root.yonet ? "Kapattığın model menüde görünmez" : ""; font-size: 12px; color: Tema.soluk; vertical-alignment: center; }
+                    Text { x: parent.width - self.width - 10px; height: 100%; text: root.yonet ? @tr("Kapattığın model menüde görünmez") : ""; font-size: 12px; color: Tema.soluk; vertical-alignment: center; }
                 }
             }
         }
@@ -608,10 +608,11 @@ component LimitPanel inherits Rectangle {
                     Text { width: 38px; text: l.yazi; font-size: 12px; font-weight: 600; color: Tema.metin; vertical-alignment: center; horizontal-alignment: right; }
                     Text { width: 152px; text: l.kalan; font-size: 12px; color: Tema.ikincil; vertical-alignment: center; horizontal-alignment: right; }
                 }
-                if k.giris: HorizontalLayout { alignment: start; spacing: 6px; YaziDugme { ad: k.bekliyor ? "Sayfayı yeniden aç" : "Giriş yap"; bas => { root.hesap(k.id); } } if k.id != "": InceDugme { height: 30px; ad: "Kaldır"; accessible-label: "Hesabı kaldır: " + k.alt; bas => { root.hesap("-" + k.id); } } }
+                if k.kurulsuz: HorizontalLayout { alignment: start; YaziDugme { ad: @tr("İndir"); bas => { root.hesap("?" + k.saglayici); } } }
+                if k.giris: HorizontalLayout { alignment: start; spacing: 6px; YaziDugme { ad: k.bekliyor ? @tr("Sayfayı yeniden aç") : @tr("Giriş yap"); bas => { root.hesap(k.id == "" ? "@" + k.saglayici : k.id); } } if k.id != "": InceDugme { height: 30px; ad: @tr("Kaldır"); accessible-label: @tr("Hesabı kaldır: ") + k.alt; bas => { root.hesap("-" + k.id); } } }
             }
             Rectangle { height: 1px; background: Tema.menu-kenar; }
-            HorizontalLayout { alignment: start; InceDugme { ad: "Claude hesabı ekle"; bas => { root.hesap("+"); } } }
+            HorizontalLayout { alignment: start; InceDugme { ad: @tr("Claude hesabı ekle"); bas => { root.hesap("+"); } } }
         }
     }
 }
@@ -669,12 +670,12 @@ component KayitSatiri inherits VerticalLayout {
         }
         kl := Basilir {
             x: parent.width - 68px; y: (parent.height - self.height) / 2; width: 30px; height: 30px; visible: root.kayit; opacity: st.uzerinde ? 1 : 0;
-            ad: "Düzelt: " + k.metin; bas => { root.duzenle(k.id); }
+            ad: @tr("Düzelt: ") + k.metin; bas => { root.duzenle(k.id); }
             Ikon { text: "\u{E70F}"; color: root.secili && !kl.ustunde ? white : Tema.metin; }
         }
         ar := Basilir {
             x: parent.width - 36px; y: (parent.height - self.height) / 2; width: 30px; height: 30px; visible: root.kayit; opacity: st.uzerinde ? 1 : 0;
-            ad: "Arşivle: " + k.metin; bas => { root.arsivle(); }
+            ad: @tr("Arşivle: ") + k.metin; bas => { root.arsivle(); }
             Ikon { text: "\u{E7B8}"; color: root.secili && !ar.ustunde ? white : Tema.metin; }
         }
     }
@@ -687,7 +688,7 @@ component KayitSatiri inherits VerticalLayout {
                 dz := TextInput {
                     text: k.tam; single-line: false; wrap: word-wrap; font-size: 14px; color: Tema.metin;
                     selection-background-color: Tema.secim; selection-foreground-color: Tema.metin;
-                    accessible-role: text-input; accessible-label: "Kaydı düzelt";
+                    accessible-role: text-input; accessible-label: @tr("Kaydı düzelt");
                     init => { self.focus(); }
                     key-pressed(e) => {
                         if (e.text == Key.Escape) { root.duzenle(""); return accept; }
@@ -697,19 +698,19 @@ component KayitSatiri inherits VerticalLayout {
                 }
             }
         }
-        HorizontalLayout { alignment: start; spacing: 8px; YaziDugme { ana: true; ad: "Kaydet"; bas => { root.kaydet(dz.text); } } YaziDugme { ad: "Vazgeç"; bas => { root.duzenle(""); } } }
+        HorizontalLayout { alignment: start; spacing: 8px; YaziDugme { ana: true; ad: @tr("Kaydet"); bas => { root.kaydet(dz.text); } } YaziDugme { ad: @tr("Vazgeç"); bas => { root.duzenle(""); } } }
     }
     if root.secili && !root.duzenleniyor: HorizontalLayout {
         padding: 12px; padding-top: 8px; padding-bottom: 14px; spacing: 12px;
         Rectangle { width: 2px; border-radius: 1px; background: #6a5a4c; }
         VerticalLayout {
             horizontal-stretch: 1; spacing: 4px;
-            SecilirYazi { text: k.alinti != "" ? "“" + k.alinti + "”" : "Elle eklendi."; font-size: 13px; color: Tema.ikincil; }
-            if k.proje != "": Text { text: "Proje: " + k.proje; font-size: 12px; color: Tema.soluk; }
+            SecilirYazi { text: k.alinti != "" ? "“" + k.alinti + "”" : @tr("Elle eklendi."); font-size: 13px; color: Tema.ikincil; }
+            if k.proje != "": Text { text: @tr("Proje: ") + k.proje; font-size: 12px; color: Tema.soluk; }
             if k.konusma != "": Rectangle {
                 height: 28px;
                 ko := Basilir {
-                    x: -7px; height: 26px; width: min(parent.width + 7px, kk.preferred-width); ad: "Geçtiği konuşmayı oku: " + k.konusma-ad; bas => { root.oku(); }
+                    x: -7px; height: 26px; width: min(parent.width + 7px, kk.preferred-width); ad: @tr("Geçtiği konuşmayı oku: ") + k.konusma-ad; bas => { root.oku(); }
                     kk := HorizontalLayout {
                         padding-left: 7px; padding-right: 7px; spacing: 6px;
                         Ikon { width: 14px; text: "\u{E8BD}"; font-size: 12px; color: ko.ustunde ? Tema.metin : Tema.vurgu; }
@@ -736,7 +737,7 @@ component EkKutusu inherits Rectangle {
     }
     ks := Basilir {
         x: parent.width - 26px; y: 2px; width: 24px; height: 24px; border-radius: 12px; background: transparent;
-        ad: "Eki kaldır: " + e.ad; bas => { root.sil(); }
+        ad: @tr("Eki kaldır: ") + e.ad; bas => { root.sil(); }
         Rectangle { width: 20px; height: 20px; border-radius: 10px; background: ks.ustunde ? Tema.metin : #0f0d0bd0; Ikon { text: "\u{E711}"; font-size: 9px; color: ks.ustunde ? #1b1815 : Tema.metin; } }
     }
 }
@@ -820,29 +821,29 @@ component HafizaListe inherits Rectangle {
     changed bolum => { root.proje-acik = false; }
     if !root.okuyor: HorizontalLayout {
         x: root.kenar; y: 36px; width: parent.width - 2 * root.kenar; height: 48px; spacing: 4px;
-        Text { text: "Hafıza"; font-size: 26px; font-weight: 600; color: Tema.metin; vertical-alignment: center; horizontal-stretch: 1; }
-        for b in [{ id: "", ad: "Kayıtlar" }, { id: "konu", ad: "Konular" }, { id: "eski", ad: "Eski konuşmalar" }]: VerticalLayout { alignment: center; Suzgec { ad: b.ad; height: 30px; secili: root.bolum == b.id; bas => { root.bolum-sec(b.id); } } }
+        Text { text: @tr("Hafıza"); font-size: 26px; font-weight: 600; color: Tema.metin; vertical-alignment: center; horizontal-stretch: 1; }
+        for b in [{ id: "", ad: @tr("Kayıtlar") }, { id: "konu", ad: @tr("Konular") }, { id: "eski", ad: @tr("Eski konuşmalar") }]: VerticalLayout { alignment: center; Suzgec { ad: b.ad; height: 30px; secili: root.bolum == b.id; bas => { root.bolum-sec(b.id); } } }
     }
     if root.okuyor: HorizontalLayout {
         x: root.kenar - 8px; y: 36px; width: parent.width - 2 * root.kenar + 8px; height: 48px; spacing: 8px;
-        VerticalLayout { alignment: center; Basilir { width: 34px; height: 34px; ad: "Listeye dön"; bas => { root.okuma-kapat(); } Ikon { text: "\u{E72B}"; color: Tema.metin; } } }
+        VerticalLayout { alignment: center; Basilir { width: 34px; height: 34px; ad: @tr("Listeye dön"); bas => { root.okuma-kapat(); } Ikon { text: "\u{E72B}"; color: Tema.metin; } } }
         Text { text: root.okunan-ad; font-size: 20px; font-weight: 600; color: Tema.metin; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; min-width: 0px; }
         Text { text: root.okunan-alt; font-size: 12px; color: Tema.soluk; vertical-alignment: center; }
     }
     if !root.okuyor && root.bolum == "": Kutucuk {
-        x: root.kenar; y: 92px; width: parent.width - 2 * root.kenar; height: 36px; ad: "Şunu hatırla"; ipucu: "Şunu hatırla…"; metin <=> root.yeni;
+        x: root.kenar; y: 92px; width: parent.width - 2 * root.kenar; height: 36px; ad: @tr("Şunu hatırla"); ipucu: @tr("Şunu hatırla…"); metin <=> root.yeni;
         onay => { if (root.yeni != "") { root.ekle(root.yeni); } }
         vazgec => { root.yeni = ""; }
     }
     if !root.okuyor && root.bolum == "": HorizontalLayout {
         x: root.kenar - 7px; y: 138px; width: parent.width - 2 * root.kenar + 7px; height: 28px; spacing: 2px;
-        for t in [{ id: "", ad: "Hepsi" }, { id: "preference", ad: "Tercihler" }, { id: "instruction", ad: "Kurallar" }, { id: "fact", ad: "Hakkında" }, { id: "project", ad: "Projeler" }, { id: "decision", ad: "Kararlar" }]: Suzgec { ad: t.ad; secili: root.tur == t.id; bas => { root.tur-sec(t.id); } }
+        for t in [{ id: "", ad: @tr("Hepsi") }, { id: "preference", ad: @tr("Tercihler") }, { id: "instruction", ad: @tr("Kurallar") }, { id: "fact", ad: @tr("Hakkında") }, { id: "project", ad: @tr("Projeler") }, { id: "decision", ad: @tr("Kararlar") }]: Suzgec { ad: t.ad; secili: root.tur == t.id; bas => { root.tur-sec(t.id); } }
         Rectangle { horizontal-stretch: 1; }
-        pd := Suzgec { ne: root.proje != "" ? "Proje" : ""; ad: root.proje != "" ? root.proje : "Bütün projeler"; secili: root.proje != "" || root.proje-acik; bas => { root.proje-acik = !root.proje-acik; } }
+        pd := Suzgec { ne: root.proje != "" ? @tr("Proje") : ""; ad: root.proje != "" ? root.proje : @tr("Bütün projeler"); secili: root.proje != "" || root.proje-acik; bas => { root.proje-acik = !root.proje-acik; } }
     }
     if root.kayitlar.length == 0 && !root.okuyor: Text {
         x: root.kenar; y: root.ust + 12px; width: parent.width - 2 * root.kenar; wrap: word-wrap; color: root.hata != "" ? Tema.hata : Tema.ikincil;
-        text: root.hata != "" ? root.hata : root.araniyor || root.tur != "" || root.proje != "" ? "Buna uyan bir şey yok." : "Henüz bir şey yok.";
+        text: root.hata != "" ? root.hata : root.araniyor || root.tur != "" || root.proje != "" ? @tr("Buna uyan bir şey yok.") : @tr("Henüz bir şey yok.");
     }
     if !root.okuyor: ListView {
         y: root.ust + (1 - root.giris) * 18px; opacity: root.giris; width: parent.width; height: max(0px, parent.height - root.ust - root.alt-bosluk - (root.geri-soz != "" ? 52px : 0px));
@@ -869,7 +870,7 @@ component HafizaListe inherits Rectangle {
         HorizontalLayout {
             padding-left: 12px; padding-right: 6px; spacing: 10px;
             Text { text: root.geri-soz; font-size: 13px; color: Tema.metin; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-            if root.geri-var: VerticalLayout { alignment: center; YaziDugme { height: 28px; ad: "Geri al"; bas => { root.geri-al(); } } }
+            if root.geri-var: VerticalLayout { alignment: center; YaziDugme { height: 28px; ad: @tr("Geri al"); bas => { root.geri-al(); } } }
         }
     }
     if root.proje-acik: TouchArea { clicked => { root.proje-acik = false; } }
@@ -881,7 +882,7 @@ component HafizaListe inherits Rectangle {
             x: 6px; y: 6px; width: parent.width - 12px; height: parent.height - 12px;
             for p in root.projeler.length + 1: Basilir {
                 property <string> bu: p == 0 ? "" : root.projeler[p - 1];
-                height: 32px; ad: p == 0 ? "Bütün projeler" : self.bu; secili: root.proje == self.bu; bas => { root.proje-acik = false; root.proje-sec(self.bu); }
+                height: 32px; ad: p == 0 ? @tr("Bütün projeler") : self.bu; secili: root.proje == self.bu; bas => { root.proje-acik = false; root.proje-sec(self.bu); }
                 Text { x: 10px; width: parent.width - 20px; height: 100%; text: parent.ad; color: Tema.metin; vertical-alignment: center; overflow: elide; }
             }
         }
@@ -923,30 +924,30 @@ component YonetimOrta inherits Rectangle {
             HorizontalLayout {
                 spacing: 8px;
                 Text { text: root.ad; font-size: 22px; font-weight: 600; color: Tema.metin; horizontal-stretch: 1; min-width: 0px; overflow: elide; vertical-alignment: center; }
-                if root.genis: YaziDugme { ad: "Seçimi değiştir"; bas => { root.duzenle(); } }
-                if root.genis: YaziDugme { ad: "Hepsini durdur"; bas => { root.durdur(); } }
+                if root.genis: YaziDugme { ad: @tr("Seçimi değiştir"); bas => { root.duzenle(); } }
+                if root.genis: YaziDugme { ad: @tr("Hepsini durdur"); bas => { root.durdur(); } }
             }
             VerticalLayout { padding-top: 4px; Text { text: root.durum; font-size: 13px; color: Tema.ikincil; wrap: word-wrap; } }
             if root.neden != "": VerticalLayout { padding-top: 8px; Text { text: root.neden; font-size: 13px; color: Tema.vurgu; wrap: word-wrap; } }
             if !root.genis: HorizontalLayout {
                 padding-top: 10px; spacing: 8px; alignment: start;
-                YaziDugme { ad: root.width < 320px ? "Seçim" : "Seçimi değiştir"; bas => { root.duzenle(); } }
-                YaziDugme { ad: root.width < 320px ? "Durdur" : "Hepsini durdur"; bas => { root.durdur(); } }
+                YaziDugme { ad: root.width < 320px ? @tr("Seçim") : @tr("Seçimi değiştir"); bas => { root.duzenle(); } }
+                YaziDugme { ad: root.width < 320px ? @tr("Durdur") : @tr("Hepsini durdur"); bas => { root.durdur(); } }
             }
             if root.bekleyen.length > 0: VerticalLayout {
                 padding-top: 22px;
-                Text { text: "Seni bekleyenler"; font-size: 13px; font-weight: 600; color: Tema.vurgu; }
+                Text { text: @tr("Seni bekleyenler"); font-size: 13px; font-weight: 600; color: Tema.vurgu; }
                 for b in root.bekleyen: BlokGor { b: b; bas(ne, id) => { root.blok(ne, id); } }
             }
             VerticalLayout {
                 padding-top: 22px; padding-bottom: 4px;
-                Text { text: "Sohbetler"; font-size: 13px; font-weight: 600; color: Tema.ikincil; }
+                Text { text: @tr("Sohbetler"); font-size: 13px; font-weight: 600; color: Tema.ikincil; }
             }
-            if root.uyeler.length == 0: Text { text: "Yönetilen sohbet kalmadı. Seçimi değiştirip yenisini ekleyebilirsin."; color: Tema.ikincil; wrap: word-wrap; }
+            if root.uyeler.length == 0: Text { text: @tr("Yönetilen sohbet kalmadı. Seçimi değiştirip yenisini ekleyebilirsin."); color: Tema.ikincil; wrap: word-wrap; }
             VerticalLayout {
                 padding-left: -10px; padding-right: -10px;
                 for u in root.uyeler: Basilir {
-                    ad: "Sohbeti aç: " + u.ad; secili: u.id == root.secili; height: 58px; border-radius: 8px; bas => { root.ac(u.id); }
+                    ad: @tr("Sohbeti aç: ") + u.ad; secili: u.id == root.secili; height: 58px; border-radius: 8px; bas => { root.ac(u.id); }
                     Logo { x: 10px; y: 13px; kim: u.saglayici; boy: 14px; }
                     HorizontalLayout {
                         x: 36px; y: 8px; width: parent.width - 46px; height: 21px; spacing: 10px;
@@ -982,9 +983,9 @@ component YonetimAyar inherits Rectangle {
         content-width: self.visible-width; content-height: max(self.visible-height, ic.preferred-height);
         ic := VerticalLayout {
             x: (sv.visible-width - self.width) / 2; width: min(root.sutun, sv.visible-width - 48px); alignment: start; padding-top: 8px; padding-bottom: 20px;
-            Text { text: root.duzenliyor ? "Seçimi değiştir" : "Yeni yönetici"; font-size: 22px; font-weight: 600; color: Tema.metin; }
-            VerticalLayout { padding-top: 20px; padding-bottom: 6px; Text { text: "Yöneteceği sohbetler"; font-size: 13px; font-weight: 600; color: Tema.ikincil; } }
-            if root.satirlar.length == 0: Text { text: "Henüz sohbet yok. Önce Sohbet sekmesinde bir iş başlat."; color: Tema.ikincil; wrap: word-wrap; }
+            Text { text: root.duzenliyor ? @tr("Seçimi değiştir") : @tr("Yeni yönetici"); font-size: 22px; font-weight: 600; color: Tema.metin; }
+            VerticalLayout { padding-top: 20px; padding-bottom: 6px; Text { text: @tr("Yöneteceği sohbetler"); font-size: 13px; font-weight: 600; color: Tema.ikincil; } }
+            if root.satirlar.length == 0: Text { text: @tr("Henüz sohbet yok. Önce Sohbet sekmesinde bir iş başlat."); color: Tema.ikincil; wrap: word-wrap; }
             if root.satirlar.length > 0: Rectangle {
                 height: min(root.satirlar.length * 34px + 12px, 284px); border-radius: Tema.kose; background: Tema.kutu;
                 ListView {
@@ -1002,14 +1003,14 @@ component YonetimAyar inherits Rectangle {
                     }
                 }
             }
-            VerticalLayout { padding-top: 20px; padding-bottom: 6px; Text { text: "Soruları kim cevaplasın"; font-size: 13px; font-weight: 600; color: Tema.ikincil; } }
+            VerticalLayout { padding-top: 20px; padding-bottom: 6px; Text { text: @tr("Soruları kim cevaplasın"); font-size: 13px; font-weight: 600; color: Tema.ikincil; } }
             HorizontalLayout {
                 alignment: start;
                 Rectangle {
                     border-radius: 8px; background: #00000048;
                     HorizontalLayout {
                         padding: 2px;
-                        for c in [{ id: "bana", ad: "Hep ben" }, { id: "basit", ad: "Basitleri yönetici" }, { id: "hepsi", ad: "Hepsini yönetici" }]: Basilir {
+                        for c in [{ id: "bana", ad: @tr("Hep ben") }, { id: "basit", ad: @tr("Basitleri yönetici") }, { id: "hepsi", ad: @tr("Hepsini yönetici") }]: Basilir {
                             ad: c.ad; secili: c.id == root.cevap; height: 30px; width: ct.preferred-width + 24px; bas => { root.cevapla(c.id); }
                             accessible-role: radio-button; accessible-checkable: true; accessible-checked: self.secili;
                             ct := Text { text: c.ad; font-size: 13px; color: parent.secili ? Tema.metin : Tema.ikincil; }
@@ -1017,25 +1018,25 @@ component YonetimAyar inherits Rectangle {
                     }
                 }
             }
-            VerticalLayout { padding-top: 6px; padding-bottom: 8px; Text { text: "İzin istekleri ve ana dala alma her durumda sana gelir."; font-size: 12px; color: Tema.ikincil; wrap: word-wrap; } }
-            Kutucuk { metin <=> root.kural; ipucu: "Kendi kuralın, örneğin: renk ve metin sorularını bana sor"; ad: "Yönetim kuralı"; }
-            VerticalLayout { padding-top: 20px; padding-bottom: 2px; Text { text: "Sınırlar"; font-size: 13px; font-weight: 600; color: Tema.ikincil; } }
+            VerticalLayout { padding-top: 6px; padding-bottom: 8px; Text { text: @tr("İzin istekleri ve ana dala alma her durumda sana gelir."); font-size: 12px; color: Tema.ikincil; wrap: word-wrap; } }
+            Kutucuk { metin <=> root.kural; ipucu: @tr("Kendi kuralın, örneğin: renk ve metin sorularını bana sor"); ad: @tr("Yönetim kuralı"); }
+            VerticalLayout { padding-top: 20px; padding-bottom: 2px; Text { text: @tr("Sınırlar"); font-size: 13px; font-weight: 600; color: Tema.ikincil; } }
             Basilir {
-                height: 34px; ad: "Yeni sohbet açabilsin"; bas => { root.yeni-degis(); }
+                height: 34px; ad: @tr("Yeni sohbet açabilsin"); bas => { root.yeni-degis(); }
                 accessible-role: checkbox; accessible-checkable: true; accessible-checked: root.yeni;
                 Isaret { x: 8px; y: 9px; secili: root.yeni; }
-                Text { x: 34px; height: 100%; text: "Ben isteyince yeni sohbet açabilsin"; color: Tema.metin; vertical-alignment: center; }
+                Text { x: 34px; height: 100%; text: @tr("Ben isteyince yeni sohbet açabilsin"); color: Tema.metin; vertical-alignment: center; }
             }
             HorizontalLayout {
                 height: 34px; spacing: 8px; padding-left: 8px;
-                Text { text: "Ben yazmadan en çok"; color: Tema.metin; vertical-alignment: center; }
-                Kutucuk { width: 72px; metin <=> root.tur; sayi: true; ipucu: "sınırsız"; ad: "Tur sınırı"; }
-                Text { text: "tur sürsün"; color: Tema.metin; vertical-alignment: center; horizontal-stretch: 1; }
+                Text { text: @tr("Ben yazmadan en çok"); color: Tema.metin; vertical-alignment: center; }
+                Kutucuk { width: 72px; metin <=> root.tur; sayi: true; ipucu: @tr("sınırsız"); ad: @tr("Tur sınırı"); }
+                Text { text: @tr("tur sürsün"); color: Tema.metin; vertical-alignment: center; horizontal-stretch: 1; }
             }
             if root.duzenliyor: HorizontalLayout {
                 padding-top: 20px; spacing: 8px; alignment: start;
-                YaziDugme { ana: true; ad: "Kaydet"; bas => { root.kaydet(); } }
-                YaziDugme { ad: "Vazgeç"; bas => { root.vazgec(); } }
+                YaziDugme { ana: true; ad: @tr("Kaydet"); bas => { root.kaydet(); } }
+                YaziDugme { ad: @tr("Vazgeç"); bas => { root.vazgec(); } }
             }
         }
     }
@@ -1059,7 +1060,7 @@ component GrupMenu inherits Rectangle {
         }
     }
     yeni := Kutucuk {
-        x: 8px; y: parent.height - 42px; width: parent.width - 16px; ipucu: "Yeni klasörün adı"; ad: "Yeni klasörün adı";
+        x: 8px; y: parent.height - 42px; width: parent.width - 16px; ipucu: @tr("Yeni klasörün adı"); ad: @tr("Yeni klasörün adı");
         onay => { if (self.metin != "") { root.sec("yeni:" + self.metin); } }
         vazgec => { root.kapat(); }
     }
@@ -1093,15 +1094,15 @@ component SatirMenu inherits Rectangle {
     mo := FocusScope { key-pressed(e) => { if (e.text == Key.Escape) { root.kapat(); return accept; } reject } }
     VerticalLayout {
         x: 6px; y: 6px; width: parent.width - 12px; alignment: start;
-        if root.klasorlu && !root.notta: MenuSatiri { simge: s.sabit ? "\u{E77A}" : "\u{E718}"; ad: s.sabit ? "Sabitlemeyi kaldır" : "Sabitle"; bas => { root.sec("sabit"); } }
-        if !root.notta: MenuSatiri { simge: "\u{E70F}"; ad: "Adını değiştir"; bas => { root.sec("ad"); } }
-        if !root.notta: MenuSatiri { simge: "\u{E823}"; ad: s.sonra ? "Devam edileceklerden çıkar" : "Sonra devam edeceğim"; bas => { root.sec("sonra"); } }
-        MenuSatiri { simge: root.notta ? "\u{E74D}" : root.arsiv ? "\u{E7A7}" : "\u{E7B8}"; ad: root.notta ? "Notu sil" : root.arsiv ? "Arşivden çıkar" : "Arşivle"; bas => { root.sec("arsiv"); } }
-        if root.silinir: MenuSatiri { simge: "\u{E74D}"; ad: "Sohbeti sil"; bas => { root.sec("sil"); } }
+        if root.klasorlu && !root.notta: MenuSatiri { simge: s.sabit ? "\u{E77A}" : "\u{E718}"; ad: s.sabit ? @tr("Sabitlemeyi kaldır") : @tr("Sabitle"); bas => { root.sec("sabit"); } }
+        if !root.notta: MenuSatiri { simge: "\u{E70F}"; ad: @tr("Adını değiştir"); bas => { root.sec("ad"); } }
+        if !root.notta: MenuSatiri { simge: "\u{E823}"; ad: s.sonra ? @tr("Devam edileceklerden çıkar") : @tr("Sonra devam edeceğim"); bas => { root.sec("sonra"); } }
+        MenuSatiri { simge: root.notta ? "\u{E74D}" : root.arsiv ? "\u{E7A7}" : "\u{E7B8}"; ad: root.notta ? @tr("Notu sil") : root.arsiv ? @tr("Arşivden çıkar") : @tr("Arşivle"); bas => { root.sec("arsiv"); } }
+        if root.silinir: MenuSatiri { simge: "\u{E74D}"; ad: @tr("Sohbeti sil"); bas => { root.sec("sil"); } }
         if root.klasorlu: Rectangle {
             height: 33px;
             Rectangle { x: 4px; y: 4px; width: parent.width - 8px; height: 1px; background: Tema.menu-kenar; }
-            Text { x: 10px; y: 12px; text: "Klasöre koy"; font-size: 12px; font-weight: 600; color: Tema.ikincil; }
+            Text { x: 10px; y: 12px; text: @tr("Klasöre koy"); font-size: 12px; font-weight: 600; color: Tema.ikincil; }
         }
         if root.klasorlu: ListView {
             height: root.liste;
@@ -1110,7 +1111,7 @@ component SatirMenu inherits Rectangle {
     }
     yeni := Kutucuk {
         visible: root.klasorlu;
-        x: 8px; y: parent.height - 42px; width: parent.width - 16px; ipucu: "Yeni klasörün adı"; ad: "Yeni klasörün adı";
+        x: 8px; y: parent.height - 42px; width: parent.width - 16px; ipucu: @tr("Yeni klasörün adı"); ad: @tr("Yeni klasörün adı");
         onay => { if (self.metin != "") { root.sec("yeni:" + self.metin); } }
         vazgec => { root.kapat(); }
     }
@@ -1231,6 +1232,7 @@ export component Pencere inherits Window {
     in property <string> surum-dugme;
     in property <string> surum-alt;
     callback surum-bas;
+    callback dil-degis;
     in property <string> hafiza-bolum;
     in property <string> hafiza-tur;
     in property <string> hafiza-proje;
@@ -1264,7 +1266,7 @@ export component Pencere inherits Window {
     callback model-ara(string);
     callback sec(string, string);
     callback sohbet-ac(string);
-    // Ctrl+Enter: süren yanıta araya gir
+    // İkincisi: süren yanıta araya gir (Enter). Ctrl+Enter sıraya koyar
     callback gonder(string, bool);
     callback durdur;
     callback blok(string, string);
@@ -1414,13 +1416,13 @@ export component Pencere inherits Window {
                     // Yalnız sekme tıklanır; yeri `ust_bar.rs` içindeki SEKME ile aynı
                     Rectangle {
                         height: 26px;
-                        Text { x: 8px; height: 100%; text: root.icarus ? "Icarus" : root.yonetim ? "Yönetim" : root.not-acik ? "Notlar" : root.arsiv ? "Arşiv" : "Sohbetler"; color: Tema.metin; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+                        Text { x: 8px; height: 100%; text: root.icarus ? "Icarus" : root.yonetim ? @tr("Yönetim") : root.not-acik ? @tr("Notlar") : root.arsiv ? @tr("Arşiv") : @tr("Sohbetler"); color: Tema.metin; font-size: 15px; font-weight: 600; vertical-alignment: center; }
                         Rectangle {
                             x: parent.width - self.width; width: 112px; height: 28px; y: -1px; border-radius: 8px; background: #00000048;
                             // Seçili sekmenin zemini tek parçadır, yeni sekmeye kayar
                             Rectangle { x: 2px + root.sekme * 36px; y: 2px; width: 36px; height: 24px; border-radius: Tema.kose-kucuk; background: #fff0e02a; animate x { duration: Tema.sure; easing: Egri.seken; } }
-                            Sekme { x: 2px; y: 2px; ad: "Sohbet"; secili: root.sekme == 0; bas => { sa.text = ""; root.sekme-ac(0); } Ikon { text: "\u{E8BD}"; color: parent.secili ? Tema.metin : Tema.ikincil; } }
-                            Sekme { x: 38px; y: 2px; ad: "Yönetim"; secili: root.yonetim; bas => { sa.text = ""; root.sekme-ac(1); } Ikon { text: "\u{E716}"; color: parent.secili ? Tema.metin : Tema.ikincil; } }
+                            Sekme { x: 2px; y: 2px; ad: @tr("Sohbet"); secili: root.sekme == 0; bas => { sa.text = ""; root.sekme-ac(0); } Ikon { text: "\u{E8BD}"; color: parent.secili ? Tema.metin : Tema.ikincil; } }
+                            Sekme { x: 38px; y: 2px; ad: @tr("Yönetim"); secili: root.yonetim; bas => { sa.text = ""; root.sekme-ac(1); } Ikon { text: "\u{E716}"; color: parent.secili ? Tema.metin : Tema.ikincil; } }
                             Sekme { x: 74px; y: 2px; ad: "Icarus"; secili: root.icarus; bas => { sa.text = ""; root.sekme-ac(2); } Ikon { text: "\u{E8F1}"; color: parent.secili ? Tema.metin : Tema.ikincil; } }
                         }
                     }
@@ -1430,33 +1432,34 @@ export component Pencere inherits Window {
                             horizontal-stretch: 1; border-radius: 8px; background: #00000048; border-width: sa.has-focus ? 2px : 0px; border-color: Tema.odak;
                             TouchArea { mouse-cursor: text; clicked => { sa.focus(); } }
                             Ikon { x: 9px; width: 14px; text: "\u{E721}"; font-size: 12px; }
-                            Text { x: 30px; height: 100%; text: root.icarus ? "Hafızada ara" : root.yonetim ? "Yönetici ara" : root.not-acik ? "Not ara" : "Sohbet ara"; color: Tema.ikincil; font-size: 13px; vertical-alignment: center; visible: sa.text == ""; }
+                            Text { x: 30px; height: 100%; text: root.icarus ? @tr("Hafızada ara") : root.yonetim ? @tr("Yönetici ara") : root.not-acik ? @tr("Not ara") : @tr("Sohbet ara"); color: Tema.ikincil; font-size: 13px; vertical-alignment: center; visible: sa.text == ""; }
                             sa := TextInput {
                                 selection-background-color: Tema.secim; selection-foreground-color: Tema.metin;
                                 x: 30px; width: parent.width - 40px; height: 100%; single-line: true; font-size: 13px; color: Tema.metin; vertical-alignment: center;
-                                accessible-role: text-input; accessible-label: root.icarus ? "Hafızada ara" : root.yonetim ? "Yönetici ara" : root.not-acik ? "Not ara" : "Sohbet ara";
+                                accessible-role: text-input; accessible-label: root.icarus ? @tr("Hafızada ara") : root.yonetim ? @tr("Yönetici ara") : root.not-acik ? @tr("Not ara") : @tr("Sohbet ara");
                                 edited => { root.sohbet-ara(self.text); }
                                 key-pressed(e) => { if (e.text == Key.Escape) { self.text = ""; root.sohbet-ara(""); root.odak(); return accept; } reject }
                             }
                         }
                         if root.sekme == 0 && !root.not-acik: Basilir {
-                            width: 32px; border-radius: 8px; bos: Tema.yuzey; secili: root.seciyor; ad: root.seciyor ? "Seçmeyi bırak" : "Sohbetleri seç"; bas => { root.seciyor-degis(); }
+                            width: 32px; border-radius: 8px; bos: Tema.yuzey; secili: root.seciyor; ad: root.seciyor ? @tr("Seçmeyi bırak") : @tr("Sohbetleri seç"); bas => { root.seciyor-degis(); }
                             Ikon { text: "\u{E762}"; color: root.seciyor ? Tema.vurgu : Tema.metin; }
                         }
                         Basilir {
-                            width: 32px; border-radius: 8px; bos: Tema.yuzey; ad: root.yonetim ? "Yeni yönetici" : root.icarus ? "Yeni hafıza sohbeti" : root.not-acik ? "Yeni not" : "Yeni sohbet";
+                            width: 32px; border-radius: 8px; bos: Tema.yuzey; ad: root.yonetim ? @tr("Yeni yönetici") : root.icarus ? @tr("Yeni hafıza sohbeti") : root.not-acik ? @tr("Yeni not") : @tr("Yeni sohbet");
                             bas => { root.sohbet-ac(""); root.odak(); }
                             Ikon { text: "\u{E710}"; color: Tema.metin; }
                         }
                     }
                     if root.sekme == 0 && !root.arsiv && !root.seciyor: Basilir {
-                        height: 30px; border-radius: 7px; ad: "Yeni klasör"; bas => { root.grup("yeni", ""); }
+                        height: 30px; border-radius: 7px; ad: @tr("Yeni klasör"); bas => { root.grup("yeni", ""); }
                         Ikon { x: 10px; width: 16px; text: "\u{E8F4}"; }
                         Text { x: 36px; height: 100%; text: parent.ad; font-size: 13px; color: Tema.ikincil; vertical-alignment: center; }
                     }
-                    if root.icarus: SayfaSatiri { simge: "\u{E80F}"; ad: "Ana ekran"; sag: root.soru-sayi > 0 ? root.soru-sayi + " soru" : ""; secili: root.anaekran; bas => { root.icarus-sayfa("ana"); } }
-                    if root.icarus: SayfaSatiri { simge: "\u{E81E}"; ad: "Hafıza"; sag: root.hafiza-sayi > 0 ? root.hafiza-sayi : ""; secili: root.hafizada; bas => { root.icarus-sayfa("hafiza"); } }
-                    if root.icarus: SayfaSatiri { simge: "\u{E895}"; ad: root.surum; sag: root.surum-dugme; alt: root.surum-alt; vurgulu: root.surum-dugme == "Güncelle"; etkin: root.surum-dugme != ""; bas => { root.surum-bas(); } }
+                    if root.icarus: SayfaSatiri { simge: "\u{E80F}"; ad: @tr("Ana ekran"); sag: root.soru-sayi > 0 ? root.soru-sayi + @tr(" soru") : ""; secili: root.anaekran; bas => { root.icarus-sayfa("ana"); } }
+                    if root.icarus: SayfaSatiri { simge: "\u{E81E}"; ad: @tr("Hafıza"); sag: root.hafiza-sayi > 0 ? root.hafiza-sayi : ""; secili: root.hafizada; bas => { root.icarus-sayfa("hafiza"); } }
+                    if root.icarus: SayfaSatiri { simge: "\u{E895}"; ad: root.surum; sag: root.surum-dugme; alt: root.surum-alt; vurgulu: root.surum-dugme == @tr("Güncelle"); etkin: root.surum-dugme != ""; bas => { root.surum-bas(); } }
+                    if root.icarus: SayfaSatiri { simge: "\u{E774}"; ad: @tr("Dil"); sag: @tr("Türkçe"); bas => { root.dil-degis(); } }
                     sl := ListView {
                         for s[sira] in root.sohbetler: satir-kutu := Rectangle {
                             // Boylar `klasor_bul` (yonetim.rs) ile aynı
@@ -1472,29 +1475,29 @@ export component Pencere inherits Window {
                             height: max(0.2px, (s.baslik ? 38px : 34px) * self.acilma);
                             Rectangle { background: s.grup != "" && s.grup == root.hedef ? #ff9a5226 : #ff9a5200; animate background { duration: Tema.kisa; easing: ease-out; } }
                             if s.bolum: Rectangle {
-                                bt := Basilir { y: 6px; height: 32px; border-radius: 7px; ad: (s.kapali ? "Bölümü aç: " : "Bölümü kapat: ") + s.ad; bas => { root.grup("kapali", s.id); } }
+                                bt := Basilir { y: 6px; height: 32px; border-radius: 7px; ad: (s.kapali ? @tr("Bölümü aç: ") : @tr("Bölümü kapat: ")) + s.ad; bas => { root.grup("kapali", s.id); } }
                                 Text { x: 10px; y: 15px; width: parent.width - 100px; text: s.ad; font-size: 12px; font-weight: 600; color: Tema.ikincil; overflow: elide; }
                                 Text { x: parent.width - 86px; y: 15px; width: 50px; horizontal-alignment: right; text: s.sag; font-size: 12px; color: s.canli ? Tema.vurgu : Tema.soluk; visible: !yk.gorunur; }
                                 Ikon { x: parent.width - 28px; y: 7px; width: 18px; height: 30px; text: s.kapali ? "\u{E76C}" : "\u{E70D}"; font-size: 10px; }
                                 yk := Basilir {
                                     property <bool> gorunur: s.id == "bolum:sonra" && (bt.ustunde || self.ustunde || self.border-width > 0);
                                     visible: s.id == "bolum:sonra"; opacity: self.gorunur ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; }
-                                    x: parent.width - 60px; y: 8px; width: 28px; height: 28px; ad: "Devam edileceklerin içine yeni klasör"; bas => { root.grup("yeni-sonra", ""); }
+                                    x: parent.width - 60px; y: 8px; width: 28px; height: 28px; ad: @tr("Devam edileceklerin içine yeni klasör"); bas => { root.grup("yeni-sonra", ""); }
                                     Ikon { text: "\u{E8F4}"; font-size: 13px; }
                                 }
                             }
                             property <length> ic: s.derin ? 14px : 0px;
                             if s.baslik && s.id != "" && !s.bolum: gb := Rectangle {
                                 visible: root.adlanan != s.id;
-                                gt := Basilir { y: 6px; height: 32px; border-radius: 7px; ad: (s.kapali ? "Klasörü aç: " : "Klasörü kapat: ") + s.ad; bas => { root.grup("kapali", s.id); } }
+                                gt := Basilir { y: 6px; height: 32px; border-radius: 7px; ad: (s.kapali ? @tr("Klasörü aç: ") : @tr("Klasörü kapat: ")) + s.ad; bas => { root.grup("kapali", s.id); } }
                                 Ikon { x: 8px + satir-kutu.ic; y: 7px; width: 18px; height: 30px; text: s.kapali ? "\u{E8B7}" : "\u{E838}"; color: s.canli ? Tema.vurgu : Tema.ikincil; }
                                 Text { x: parent.width - 60px; y: 15px; width: 50px; horizontal-alignment: right; text: s.sag; font-size: 12px; color: s.canli ? Tema.vurgu : Tema.soluk; visible: !gb.uzeri && !s.sabit; }
                                 property <bool> uzeri: gt.ustunde || g1.ustunde || g2.ustunde || g3.ustunde || g4.ustunde;
                                 Text { x: 34px + satir-kutu.ic; y: 15px; width: parent.width - self.x - (gb.uzeri ? (root.not-acik ? 90px : 118px) : 62px); text: s.ad; font-size: 12px; font-weight: 600; color: Tema.metin; overflow: elide; }
-                                g4 := Basilir { visible: !root.not-acik; x: parent.width - 116px; y: 8px; width: 28px; height: 28px; opacity: gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: (s.sonra ? "Klasörü Devam edileceklerden çıkar: " : "Klasörü Devam edileceklere koy: ") + s.ad; bas => { root.grup("sonra", s.id); } Ikon { text: "\u{E823}"; font-size: 13px; color: s.sonra ? Tema.vurgu : Tema.ikincil; } }
-                                g1 := Basilir { x: parent.width - 88px; y: 8px; width: 28px; height: 28px; opacity: gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: "Klasörün adını değiştir: " + s.ad; bas => { root.adlanan = s.id; } Ikon { text: "\u{E70F}"; font-size: 13px; } }
-                                g2 := Basilir { x: parent.width - 60px; y: 8px; width: 28px; height: 28px; opacity: gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: "Klasörü kaldır: " + s.ad; bas => { root.grup("sil", s.id); } Ikon { text: "\u{E74D}"; font-size: 13px; } }
-                                g3 := Basilir { x: parent.width - 32px; y: 8px; width: 28px; height: 28px; opacity: s.sabit || gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: (s.sabit ? "Klasörün sabitini kaldır: " : "Klasörü sabitle: ") + s.ad; bas => { root.grup("sabit", s.id); } Ikon { text: s.sabit ? "\u{E841}" : "\u{E718}"; font-size: 12px; } }
+                                g4 := Basilir { visible: !root.not-acik; x: parent.width - 116px; y: 8px; width: 28px; height: 28px; opacity: gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: (s.sonra ? @tr("Klasörü Devam edileceklerden çıkar: ") : @tr("Klasörü Devam edileceklere koy: ")) + s.ad; bas => { root.grup("sonra", s.id); } Ikon { text: "\u{E823}"; font-size: 13px; color: s.sonra ? Tema.vurgu : Tema.ikincil; } }
+                                g1 := Basilir { x: parent.width - 88px; y: 8px; width: 28px; height: 28px; opacity: gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: @tr("Klasörün adını değiştir: ") + s.ad; bas => { root.adlanan = s.id; } Ikon { text: "\u{E70F}"; font-size: 13px; } }
+                                g2 := Basilir { x: parent.width - 60px; y: 8px; width: 28px; height: 28px; opacity: gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: @tr("Klasörü kaldır: ") + s.ad; bas => { root.grup("sil", s.id); } Ikon { text: "\u{E74D}"; font-size: 13px; } }
+                                g3 := Basilir { x: parent.width - 32px; y: 8px; width: 28px; height: 28px; opacity: s.sabit || gb.uzeri || self.border-width > 0 ? 1 : 0; animate opacity { duration: Tema.kisa; easing: ease-out; } ad: (s.sabit ? @tr("Klasörün sabitini kaldır: ") : @tr("Klasörü sabitle: ")) + s.ad; bas => { root.grup("sabit", s.id); } Ikon { text: s.sabit ? "\u{E841}" : "\u{E718}"; font-size: 12px; } }
                             }
                             if s.baslik && s.id == "": Text { x: 10px; y: 15px; width: parent.width - 20px; text: s.ad; font-size: 12px; font-weight: 600; color: Tema.ikincil; overflow: elide; }
                             if !s.baslik: sb := Basilir {
@@ -1535,21 +1538,21 @@ export component Pencere inherits Window {
                                 so := Basilir {
                                     x: parent.width - (s.dis ? 32px : 88px); y: 2px; width: 28px; height: 28px; visible: s.dis || (sb.menulu && root.sekme == 0 && !root.not-acik); opacity: sb.uzeri ? 1 : 0;
                                     animate opacity { duration: Tema.kisa; easing: ease-out; }
-                                    ad: (s.dis ? "Devam edileceklerden çıkar: " : s.sabit ? "Sabitlemeyi kaldır: " : "Sabitle: ") + s.ad; bas => { if (s.dis) { root.sonra(s.id); } else { root.satir(s.id, "sabit"); } }
+                                    ad: (s.dis ? @tr("Devam edileceklerden çıkar: ") : s.sabit ? @tr("Sabitlemeyi kaldır: ") : @tr("Sabitle: ")) + s.ad; bas => { if (s.dis) { root.sonra(s.id); } else { root.satir(s.id, "sabit"); } }
                                     Ikon { text: s.dis ? "\u{E711}" : s.sabit ? "\u{E77A}" : "\u{E718}"; font-size: s.dis ? 11px : 13px; color: sb.acik ? white : Tema.ikincil; }
                                 }
                                 ar := Basilir {
                                     visible: !s.dis && !root.seciyor;
                                     x: parent.width - 60px; y: 2px; width: 28px; height: 28px; opacity: sb.uzeri ? 1 : 0;
                                     animate opacity { duration: Tema.kisa; easing: ease-out; }
-                                    ad: (root.not-acik ? "Notu sil: " : root.arsiv ? "Arşivden çıkar: " : "Arşivle: ") + s.ad; bas => { root.arsivle(s.id); }
+                                    ad: (root.not-acik ? @tr("Notu sil: ") : root.arsiv ? @tr("Arşivden çıkar: ") : @tr("Arşivle: ")) + s.ad; bas => { root.arsivle(s.id); }
                                     Ikon { text: root.not-acik ? "\u{E74D}" : root.arsiv ? "\u{E7A7}" : "\u{E7B8}"; font-size: 13px; color: sb.acik ? white : Tema.ikincil; }
                                 }
                                 ka := Basilir {
                                     visible: sb.menulu;
                                     x: parent.width - 32px; y: 2px; width: 28px; height: 28px; opacity: sb.uzeri ? 1 : 0;
                                     animate opacity { duration: Tema.kisa; easing: ease-out; }
-                                    ad: "Klasöre koy ve diğerleri: " + s.ad; bas => { root.satir-menusu(s, self.absolute-position.y + 30px); }
+                                    ad: @tr("Klasöre koy ve diğerleri: ") + s.ad; bas => { root.satir-menusu(s, self.absolute-position.y + 30px); }
                                     Ikon { text: "\u{E712}"; font-size: 13px; color: sb.acik ? white : Tema.ikincil; }
                                 }
                             }
@@ -1558,7 +1561,7 @@ export component Pencere inherits Window {
                                 ai := TextInput {
                                     selection-background-color: Tema.secim; selection-foreground-color: Tema.metin;
                                     x: 10px; width: parent.width - 20px; height: 100%; single-line: true; text: s.ad; color: Tema.metin; vertical-alignment: center;
-                                    accessible-role: text-input; accessible-label: s.baslik ? "Klasörün adı" : "Sohbetin adı";
+                                    accessible-role: text-input; accessible-label: s.baslik ? @tr("Klasörün adı") : @tr("Sohbetin adı");
                                     init => { self.focus(); self.select-all(); }
                                     accepted => { root.ad-ver(s.id, self.text); root.adlanan = ""; root.odak(); }
                                     key-pressed(e) => { if (e.text == Key.Escape) { root.adlanan = ""; root.odak(); return accept; } reject }
@@ -1570,24 +1573,24 @@ export component Pencere inherits Window {
                     if !root.icarus: Rectangle { height: 1px; background: Tema.yuzey-ust; }
                     if root.yonetim: HorizontalLayout {
                         height: 34px; padding-left: 10px; spacing: 2px;
-                        Text { text: "Aynı anda en çok"; font-size: 12px; color: Tema.ikincil; vertical-alignment: center; horizontal-stretch: 1; }
-                        if root.en-cok-is > 0: Basilir { width: 28px; ad: "İş sınırını azalt"; bas => { root.is-siniri(root.en-cok-is - 1); } Ikon { text: "\u{E738}"; font-size: 10px; } }
-                        Text { text: root.en-cok-is > 0 ? root.en-cok-is + " iş" : "Sınırsız"; font-size: 12px; font-weight: 600; color: Tema.metin; vertical-alignment: center; horizontal-alignment: center; }
-                        Basilir { width: 28px; ad: "İş sınırını artır"; bas => { root.is-siniri(root.en-cok-is + 1); } Ikon { text: "\u{E710}"; font-size: 10px; } }
+                        Text { text: @tr("Aynı anda en çok"); font-size: 12px; color: Tema.ikincil; vertical-alignment: center; horizontal-stretch: 1; }
+                        if root.en-cok-is > 0: Basilir { width: 28px; ad: @tr("İş sınırını azalt"); bas => { root.is-siniri(root.en-cok-is - 1); } Ikon { text: "\u{E738}"; font-size: 10px; } }
+                        Text { text: root.en-cok-is > 0 ? root.en-cok-is + @tr(" iş") : @tr("Sınırsız"); font-size: 12px; font-weight: 600; color: Tema.metin; vertical-alignment: center; horizontal-alignment: center; }
+                        Basilir { width: 28px; ad: @tr("İş sınırını artır"); bas => { root.is-siniri(root.en-cok-is + 1); } Ikon { text: "\u{E710}"; font-size: 10px; } }
                     }
                     if root.seciyor: VerticalLayout {
                         padding: 4px; spacing: 6px;
-                        Text { text: root.isaretli-sayi > 0 ? root.isaretli-sayi + " sohbet seçili" : "Listeden sohbet seç"; font-size: 12px; color: Tema.ikincil; }
+                        Text { text: root.isaretli-sayi > 0 ? root.isaretli-sayi + @tr(" sohbet seçili") : @tr("Listeden sohbet seç"); font-size: 12px; color: Tema.ikincil; }
                         HorizontalLayout {
                             spacing: 6px; alignment: start;
-                            YaziDugme { ana: true; etkin: root.isaretli-sayi > 0; ad: "Klasöre al"; bas => { root.menu-ac("grup"); } }
-                            YaziDugme { etkin: root.isaretli-sayi > 0; ad: root.isaretli-sabit ? "Sabiti kaldır" : "Sabitle"; bas => { root.secilenler("sabit"); } }
+                            YaziDugme { ana: true; etkin: root.isaretli-sayi > 0; ad: @tr("Klasöre al"); bas => { root.menu-ac("grup"); } }
+                            YaziDugme { etkin: root.isaretli-sayi > 0; ad: root.isaretli-sabit ? @tr("Sabiti kaldır") : @tr("Sabitle"); bas => { root.secilenler("sabit"); } }
                         }
                     }
                     if root.sekme == 0 && !root.seciyor: HorizontalLayout {
                         height: 46px; spacing: 4px;
-                        AltDugme { simge: "\u{E70B}"; ad: "Notlar"; secili: root.not-acik; bas => { root.not-goster(); } }
-                        AltDugme { simge: "\u{E7B8}"; ad: "Arşiv"; secili: root.arsiv && !root.not-acik; bas => { root.arsiv-goster(); } }
+                        AltDugme { simge: "\u{E70B}"; ad: @tr("Notlar"); secili: root.not-acik; bas => { root.not-goster(); } }
+                        AltDugme { simge: "\u{E7B8}"; ad: @tr("Arşiv"); secili: root.arsiv && !root.not-acik; bas => { root.arsiv-goster(); } }
                     }
                 }
             }
@@ -1626,7 +1629,7 @@ export component Pencere inherits Window {
                 x: (ana.width - ana.sutun) / 2; y: 0px; height: 36px; width: min(ana.sutun, ana.width - self.x - 150px);
                 text: root.sohbet-ad; font-size: 13px; color: Tema.ikincil; vertical-alignment: center; overflow: elide;
             }
-            if ana.donus > 0px: InceDugme { x: (ana.width - ana.sutun) / 2 - 7px; y: 37px; ad: "Yöneticiye dön"; bas => { root.yonetici-ac(); } }
+            if ana.donus > 0px: InceDugme { x: (ana.width - ana.sutun) / 2 - 7px; y: 37px; ad: @tr("Yöneticiye dön"); bas => { root.yonetici-ac(); } }
             if root.yonetim && root.yonetim-kuruyor: YonetimAyar {
                 x: 0px; y: 36px; width: parent.width; height: max(0px, kutu.y - 48px); sutun: ana.sutun;
                 giris: root.sayfa-giris; satirlar: root.yonetim-secimi; cevap: root.yonetim-cevabi; yeni: root.yonetim-yenisi; kural <=> root.yonetim-kural; tur <=> root.yonetim-tur;
@@ -1674,7 +1677,7 @@ export component Pencere inherits Window {
                 property <length> cikan: self.goster ? 46px : 0px;
                 animate cikan { duration: Tema.sure; easing: Egri.yay; }
                 x: (parent.width - self.width) / 2; y: kutu.y - self.cikan; width: 36px; height: 36px; border-radius: 18px;
-                visible: self.cikan > 0px; etkin: self.goster; ad: "En alta in";
+                visible: self.cikan > 0px; etkin: self.goster; ad: @tr("En alta in");
                 background: self.ustunde ? #3a342f : Tema.menu;
                 border-width: 1px; border-color: Tema.menu-kenar;
                 bas => { root.akis-in += 1; }
@@ -1689,7 +1692,7 @@ export component Pencere inherits Window {
 
             Text {
                 x: kutu.x; y: kutu.y - 54px + (1 - root.sayfa-giris) * 14px;
-                text: "Ne yapalım?"; font-size: 26px; font-weight: 600; color: Tema.metin;
+                text: @tr("Ne yapalım?"); font-size: 26px; font-weight: 600; color: Tema.metin;
                 opacity: root.konusma || root.icarus || root.bildirim != "" ? 0 : 1;
                 visible: self.opacity > 0 && !root.icarus;
                 animate opacity { duration: root.konusma ? Tema.kisa : Tema.sure; easing: ease-out; }
@@ -1707,7 +1710,7 @@ export component Pencere inherits Window {
                     VerticalLayout {
                         horizontal-stretch: 1; spacing: 4px;
                         SecilirYazi { text: root.icarus-soru; font-size: 16px; }
-                        if root.soru-sayi > 1: Rectangle { height: 26px; InceDugme { x: -14px; ad: "Başka soru sor"; bas => { root.soru-atla(); } } }
+                        if root.soru-sayi > 1: Rectangle { height: 26px; InceDugme { x: -14px; ad: @tr("Başka soru sor"); bas => { root.soru-atla(); } } }
                     }
                 }
             }
@@ -1716,8 +1719,8 @@ export component Pencere inherits Window {
                 content-width: self.visible-width; content-height: al.preferred-height;
                 al := VerticalLayout {
                     x: (ana.width - ana.sutun) / 2 - 12px; width: ana.sutun + 24px; padding-top: 12px; padding-bottom: 20px; spacing: 22px; alignment: start;
-                    AnaListe { ad: "Kaldığın işler"; eylem: root.isler-cok ? (root.isler-acik ? "Daha az" : "Hepsi") : ""; bos: "Henüz konuşma yok"; satirlar: root.isler; hepsi => { root.isler-hepsi(); } sec(id) => { root.is-ac(id); } }
-                    AnaListe { ad: "Yeni öğrendiklerim"; eylem: self.satirlar.length > 0 ? "Hepsi" : ""; bos: "Henüz bir şey yok"; satirlar: root.yeniler; hepsi => { root.icarus-sayfa("hafiza"); } sec(id) => { root.kayit-sec(id); } }
+                    AnaListe { ad: @tr("Kaldığın işler"); eylem: root.isler-cok ? (root.isler-acik ? @tr("Daha az") : @tr("Hepsi")) : ""; bos: @tr("Henüz konuşma yok"); satirlar: root.isler; hepsi => { root.isler-hepsi(); } sec(id) => { root.is-ac(id); } }
+                    AnaListe { ad: @tr("Yeni öğrendiklerim"); eylem: self.satirlar.length > 0 ? @tr("Hepsi") : ""; bos: @tr("Henüz bir şey yok"); satirlar: root.yeniler; hepsi => { root.icarus-sayfa("hafiza"); } sec(id) => { root.kayit-sec(id); } }
                 }
             }
 
@@ -1757,9 +1760,9 @@ export component Pencere inherits Window {
                     yazi := TextInput {
                         width: fl.width; height: fl.content-height; font-size: 16px; color: Tema.metin; wrap: word-wrap; single-line: false;
                         selection-background-color: #e8542855;
-                        accessible-role: text-input; accessible-label: "Mesaj";
+                        accessible-role: text-input; accessible-label: @tr("Mesaj");
                         key-pressed(e) => {
-                            if (e.text == Key.Return && !e.modifiers.shift) { root.yolla(e.modifiers.control); return accept; }
+                            if (e.text == Key.Return && !e.modifiers.shift) { root.yolla(!e.modifiers.control); return accept; }
                             if (e.modifiers.control && !e.modifiers.alt && e.text.is-float() && e.text != "0") { root.favori-sec(e.text.to-float()); return accept; }
                             if ((e.text == "v" || e.text == "V") && e.modifiers.control && root.yapistir()) { return accept; }
                             if (e.text == Key.Escape && root.menu != "") { root.menu = ""; return accept; }
@@ -1776,7 +1779,7 @@ export component Pencere inherits Window {
                     x: 0px; y: parent.height - 46px; width: 100%; height: 34px;
                     padding-left: 8px; padding-right: 56px; spacing: 6px;
                     Basilir {
-                        ad: "Model: " + root.model; secili: root.menu == "model"; width: min(mo.preferred-width, max(90px, kutu.width - 226px));
+                        ad: @tr("Model: ") + root.model; secili: root.menu == "model"; width: min(mo.preferred-width, max(90px, kutu.width - 226px));
                         bas => { root.menu-ac("model"); }
                         mo := HorizontalLayout {
                             padding-left: 8px; padding-right: 8px; spacing: 8px;
@@ -1785,11 +1788,11 @@ export component Pencere inherits Window {
                         }
                     }
                     Text { text: root.efor-ad; color: root.efor-renk; font-weight: 600; vertical-alignment: center; }
-                    Basilir { width: 34px; ad: "Resim ya da dosya ekle"; bas => { root.ek-sec(); } Ikon { text: "\u{E723}"; } }
+                    Basilir { width: 34px; ad: @tr("Resim ya da dosya ekle"); bas => { root.ek-sec(); } Ikon { text: "\u{E723}"; } }
                     Rectangle { horizontal-stretch: 1; }
                     Basilir {
                         property <bool> dur: root.calisiyor && yazi.text == "";
-                        width: 34px; border-radius: 8px; ad: self.dur ? "Durdur" : "Gönder"; etkin: self.dur || yazi.text != "";
+                        width: 34px; border-radius: 8px; ad: self.dur ? @tr("Durdur") : @tr("Gönder"); etkin: self.dur || yazi.text != "";
                         background: !self.etkin ? transparent : self.ustunde ? white : Tema.metin;
                         bas => { if (self.dur) { root.durdur(); } else { root.yolla(false); } }
                         // Gönderince ok yukarı çıkar, yerine alttan durdurma karesi gelir
@@ -1817,12 +1820,12 @@ export component Pencere inherits Window {
             }
             HorizontalLayout {
                 x: kutu.x - 7px; y: kor.y + 24px; spacing: 6px; height: 26px;
-                if root.sekme == 0: InceDugme { ne: "Klasör"; ad: root.klasor; secili: root.menu == "klasor"; bas => { root.menu-ac("klasor"); } }
-                InceDugme { ne: "İzin"; ad: root.izin-ad; secili: root.menu == "izin"; bas => { root.menu-ac("izin"); } }
+                if root.sekme == 0: InceDugme { ne: @tr("Klasör"); ad: root.klasor; secili: root.menu == "klasor"; bas => { root.menu-ac("klasor"); } }
+                InceDugme { ne: @tr("İzin"); ad: root.izin-ad; secili: root.menu == "izin"; bas => { root.menu-ac("izin"); } }
             }
             Basilir {
                 x: kutu.x + kutu.width - self.width + 7px; y: kor.y + 24px; height: 26px; width: min(ku.preferred-width + 14px, kutu.width * 0.6);
-                ad: "Limitler: " + root.kullanim; secili: root.menu == "limit"; bas => { root.menu-ac("limit"); }
+                ad: @tr("Limitler: ") + root.kullanim; secili: root.menu == "limit"; bas => { root.menu-ac("limit"); }
                 ku := Text { width: parent.width - 14px; text: root.kullanim; font-size: 12px; color: parent.ustunde ? Tema.metin : Tema.ikincil; vertical-alignment: center; horizontal-alignment: right; overflow: elide; }
             }
 
@@ -1871,11 +1874,11 @@ export component Pencere inherits Window {
                     x: (parent.width - self.width) / 2; y: 52px + (1 - root.sayfa-giris) * 18px; opacity: root.sayfa-giris; width: ana.sutun; height: parent.height - 92px;
                     content-height: max(self.height, ny.preferred-height);
                     TouchArea { mouse-cursor: text; clicked => { root.menu = ""; ny.focus(); } }
-                    Text { x: 0px; y: 0px; text: "Bir not yaz. İlk satır notun adı olur."; color: Tema.soluk; font-size: 16px; visible: ny.text == ""; }
+                    Text { x: 0px; y: 0px; text: @tr("Bir not yaz. İlk satır notun adı olur."); color: Tema.soluk; font-size: 16px; visible: ny.text == ""; }
                     ny := TextInput {
                         width: nf.width; height: nf.content-height; font-size: 16px; color: Tema.metin; wrap: word-wrap; single-line: false; enabled: root.not-acik;
                         selection-background-color: #e8542855; selection-foreground-color: Tema.metin;
-                        accessible-role: text-input; accessible-label: "Not";
+                        accessible-role: text-input; accessible-label: @tr("Not");
                         edited => { root.not-degisti(self.text); }
                         // Sekme tuşu alttaki görünmeyen düğmelere geçmesin
                         key-pressed(e) => { if (e.text == Key.Tab) { return accept; } if (e.text == Key.Escape && root.menu != "") { root.menu = ""; return accept; } reject }
@@ -1899,9 +1902,9 @@ export component Pencere inherits Window {
 
             HorizontalLayout {
                 x: parent.width - 138px; y: 0px; width: 138px; height: 34px;
-                PencereDugme { simge: "\u{E921}"; ad: "Küçült"; bas => { root.pencere("kucult"); } }
-                PencereDugme { simge: root.buyuk ? "\u{E923}" : "\u{E922}"; ad: root.buyuk ? "Geri al" : "Büyüt"; bas => { root.pencere("buyut"); } }
-                PencereDugme { simge: "\u{E8BB}"; ad: "Kapat"; bas => { root.pencere("kapat"); } }
+                PencereDugme { simge: "\u{E921}"; ad: @tr("Küçült"); bas => { root.pencere("kucult"); } }
+                PencereDugme { simge: root.buyuk ? "\u{E923}" : "\u{E922}"; ad: root.buyuk ? @tr("Geri al") : @tr("Büyüt"); bas => { root.pencere("buyut"); } }
+                PencereDugme { simge: "\u{E8BB}"; ad: @tr("Kapat"); bas => { root.pencere("kapat"); } }
             }
         }
     }

@@ -25,9 +25,9 @@ Bağlantı koparsa: yeniden bağlan, `listele` ve açık sohbet için `oku` gön
 | `degisiklik` | `sohbet`, `nokta`, `yol` | `{metin, kesildi}`: git biçiminde fark. `yol` yoksa bütün dosyalar |
 | `geri_al` | `sohbet`, `nokta`, `yollar`, `zorla` | `geri` kaydı. `yollar` yoksa hepsi |
 | `modeller` | `yenile` | `{claude: {liste, an}, codex: …, antigravity: …, opencode: …}`. Bilineni hemen verir, eskiyse arkada yeniler ve `modeller` olayı yollar |
-| `kota` | | `{claude: {pencereler, an}, …}`. Son bilinen. İki dakikadan eskiyse (ya da `yenile: true`) arkada, kota harcamadan sorulur ve `kota` olayı gelir. Ek Claude hesabının anahtarı `claude:<hesap>`; giriş yapılmamışsa `giris: false` |
+| `kota` | | `{claude: {pencereler, an}, …}`. Son bilinen. İki dakikadan eskiyse (ya da `yenile: true`) arkada, kota harcamadan sorulur ve `kota` olayı gelir. Ek Claude hesabının anahtarı `claude:<hesap>`; giriş yapılmamışsa `giris: false`, program yoksa `kurulu: false` |
 | `hesap_ekle` | | yeni Claude hesabının kimliği; tarayıcıda giriş sayfası açılır, bitince o hesabın `giris` ve `kota` olayı gelir. Girişi yarım hesap varsa yenisi açılmaz, onunki yeniden başlar |
-| `hesap_giris` | `hesap` | yarım kalan girişi yeniden açar; süren deneme kapanır |
+| `hesap_giris` | `hesap`, `saglayici?` | tarayıcıda giriş açar; süren deneme kapanır. `hesap` boşsa terminaldeki hesap; `saglayici` `claude` (varsayılan), `codex`, `antigravity` |
 | `hesap_sil` | `hesap` | giriş yapılmamış hesabı kaldırır, geçerli ayarları döner |
 | `sira_hemen` | `sohbet`, `id` | sıradaki mesajı hemen gönderir, `{durum}`. `araya`: süren işe girdi. `basladi`: iş durdu, bu mesaj başlıyor (Gemini, ekli mesaj ya da seçimi değişen; `durdurur: true`). `basta`: şu an başlayamadı, ilk sıraya geçti |
 | `durdur` | `sohbet`, `hepsi` | `{durdu, siradan_cikan}`; sıradaki mesajları da siler. Yöneticide yönetimi de duraklatır; `hepsi: true` yönettiklerini de durdurur |
@@ -65,7 +65,7 @@ Bağlantı koparsa: yeniden bağlan, `listele` ve açık sohbet için `oku` gön
 - `eklentiler`: Codex'in bilgisayar kontrolü, tarayıcı ve belge eklentileri. Kapalıyken bellek yaklaşık onda bire iner. `oku` izninde her zaman kapalıdır.
 - `ekler`: dosya yolları (en çok 20, her biri 100 MB). Motor kopyalar; asıl dosya sonradan değişse de sorun olmaz.
 - `klasor`: yeni sohbette verilmezse sohbete özel boş klasör açılır. Aynı klasöre yazan iki iş aynı anda çalışmaz, ikincisi `sirada` bekler; `oku` izinliler beklemez.
-- `araya: true`: çalışan yanıta mesaj sokar, dönen `durum` `araya` olur. İş yoksa, ek varsa ya da Gemini'yse mesaj normal sıraya girer. Program almadan yanıt biterse motor mesajı kendisi sıranın başına koyar. Claude yalnız arka plan işini bekliyorsa (`calisiyor` sürer) seçimleri değişmeyen mesaj `araya` verilmese de araya girer.
+- `araya: true`: çalışan yanıta mesaj sokar, dönen `durum` `araya` olur. İş yoksa, ek varsa, Gemini'yse ya da seçimler (model, izin...) süren işinkinden farklıysa mesaj normal sıraya girer. Program almadan yanıt biterse motor mesajı kendisi sıranın başına koyar. Claude yalnız arka plan işini bekliyorsa (`calisiyor` sürer) seçimleri değişmeyen mesaj `araya` verilmese de araya girer.
 
 ## Sorular
 
@@ -118,18 +118,19 @@ Numarasız gelir, bağlı bütün arayüzlere gider:
 - `{"olay":"adim","sohbet","adim"}`: aynı `id` varsa boş olmayan alanlarını güncelle, yoksa yeni parça.
 - `{"olay":"bitti","sohbet","kayit"}`: yanıtın son hâli; birikeni bununla değiştir. Bekleyen sorular da kapanır.
 - `{"olay":"soru","sohbet","soru"}` ve `{"olay":"soru_bitti","sohbet","soru":id}`.
+- `{"olay":"arka","sohbet","sayi"}`: `sayi` 0'dan büyükse yanıt tamam, yalnız arka plandaki işler bekleniyor ("yazıyor" gösterme); 0 ise yeniden çalışıyor.
 - `{"olay":"araya","sohbet","metin"}`: yeni `araya` parçası ekle.
 - `{"olay":"geri_alindi","sohbet","kayit"}`: `geri` kaydı eklendi.
 - `{"olay":"silindi","sohbet"}`: sohbet silindi.
 - `{"olay":"gruplar","liste"}`: klasörler değişti.
 - `{"olay":"modeller","saglayici","liste"}` ve `{"olay":"kota","saglayici","kota"}`. Kota: `{pencereler: [{ad, yuzde, sifirlanma}], an}`; `yuzde` kullanılan kısımdır, `sifirlanma` bilinmiyorsa null.
-- `{"olay":"giris","hesap","durum"}`: `oldu`, `ayni` (terminaldeki hesabın aynısı), `olmadi`. Giriş beklerken o hesabın kotasında `bekliyor: true` olur.
+- `{"olay":"giris","saglayici","hesap","durum"}`: `oldu`, `ayni` (terminaldeki hesabın aynısı), `olmadi`. Giriş beklerken o hesabın kotasında `bekliyor: true` olur.
 - `{"olay":"devamlar","liste":[{id, ad, son, saglayici, klasor}],"isler":[{id, ad, an, durum, alt, sohbet}],"hata"}`: `liste` Icarus'ta bekleyen, henüz buraya alınmamış konuşmalar. `isler` Icarus'un bütün konuşmaları, en yeni önce; `durum` 0 kullanıcıyı bekliyor, 1 yarım, 2 bitti, 3 özetlenmedi; `sohbet` buradaki karşılığı ya da null. Icarus'a ulaşılamazsa `isler` null'dır. `hata` yalnız `devam_cikar` başarısızsa doludur.
 - `{"olay":"hafiza","aktif":[{id, metin, tur, acildi, guncel, proje, alinti, konusma, bekliyor}],"sorular":[…],"hata"}`: Icarus'un kayıtları ve soruları. `hata` doluysa listeler yoktur.
 
 Masaüstü bildirimi arayüzün işidir: pencere önde değilken `bitti` ya da `soru` gelirse göster.
 
-`oku` içindeki `canli` (`{parcalar, sure_ms, sorular}` ya da null), süren yanıtın o ana kadarkidir; sonraki olaylar onun üstüne eklenir.
+`oku` içindeki `canli` (`{parcalar, sure_ms, sorular, arka}` ya da null; `arka` yukarıdaki `sayi`), süren yanıtın o ana kadarkidir; sonraki olaylar onun üstüne eklenir.
 
 Metin olayları çok sık gelir. Her birinde çizme, 30-50 ms biriktir.
 

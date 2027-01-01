@@ -3,6 +3,7 @@
 
 mod bloklar;
 mod cizim;
+mod dil;
 mod guncelle;
 mod icarus;
 #[cfg(feature = "deneme")]
@@ -169,6 +170,8 @@ fn ilerlet(d: &mut Durum, saniye: f32) -> bool {
 
 fn main() -> Result<(), slint::PlatformError> {
     let p = Pencere::new()?;
+    dil::baslat();
+    dil::slint_dili();
     let z = p.as_weak();
     let hareket = hareket_acik();
     p.global::<Tema>().set_hareket(hareket);

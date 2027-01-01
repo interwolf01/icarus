@@ -1,5 +1,5 @@
 //! Motorun kayıtlarını ekrandaki bloklara çevirir. Buradaki her şey saf işlevdir.
-use crate::{Blok, yazi};
+use crate::{Blok, dil::{cevir, doldur, tr}, trf, yazi};
 use serde_json::Value;
 use std::{collections::{HashMap, HashSet}, path::Path};
 
@@ -42,45 +42,46 @@ pub fn son_ad(yol: &str) -> &str {
 
 pub fn sure(ms: u64) -> String {
     match ms / 1000 {
-        s @ ..60 => format!("{s} sn"),
-        s @ ..3600 => format!("{} dk {} sn", s / 60, s % 60),
-        s => format!("{} sa {} dk", s / 3600, s % 3600 / 60),
+        s @ ..60 => trf!("{} sn", s),
+        s @ ..3600 => trf!("{} dk {} sn", (s / 60), (s % 60)),
+        s => trf!("{} sa {} dk", (s / 3600), (s % 3600 / 60)),
     }
 }
 
 /// Listede sağda duran kısa zaman.
 pub fn once(gecen_ms: u64) -> String {
     match gecen_ms / 60_000 {
-        0 => "şimdi".into(),
-        d @ ..60 => format!("{d} dk"),
-        d @ ..1440 => format!("{} sa", d / 60),
-        d => format!("{} gün", d / 1440),
+        0 => tr("şimdi").into(),
+        d @ ..60 => trf!("{} dk", d),
+        d @ ..1440 => trf!("{} sa", (d / 60)),
+        d => trf!("{} gün", (d / 1440)),
     }
 }
 
-/// Adımın kullanıcıya görünen adı ve türü.
+/// Adımın kullanıcıya görünen adı ve türü. Tek satırdır: çok satırlı komut satırın dışına taşıp başlığın üstüne biner.
 fn adim_adi(a: &Value) -> (usize, String) {
-    let t = m(a, "title");
-    if a["agent"].is_string() { return (4, format!("Alt ajan: {}", t.split_once(' ').map_or("", |x| x.1))) }
-    if let Some(k) = t.strip_prefix("$ ") { return (1, format!("Çalıştırdı  {k}")) }
-    if let Some(k) = t.strip_prefix("dosya değişikliği: ") { return (2, format!("Değiştirdi  {k}")) }
-    if let Some(k) = t.strip_prefix("web: ") { return (3, format!("Web'de aradı  {k}")) }
+    let t = &m(a, "title").lines().map(str::trim).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" ");
+    if a["agent"].is_string() { return (4, trf!("Alt ajan: {}", t.split_once(' ').map_or("", |x| x.1))) }
+    if let Some(k) = t.strip_prefix("$ ") { return (1, format!("{}  {k}", tr("Çalıştırdı"))) }
+    if let Some(k) = t.strip_prefix("dosya değişikliği: ") { return (2, format!("{}  {k}", tr("Değiştirdi"))) }
+    if let Some(k) = t.strip_prefix("web: ") { return (3, format!("{}  {k}", tr("Web'de aradı"))) }
     let (ne, k) = t.split_once(' ').unwrap_or((t, ""));
     match ne {
-        "Read" => (0, format!("Okudu  {k}")),
-        "Bash" | "PowerShell" => (1, format!("Çalıştırdı  {k}")),
-        "Edit" | "Write" | "MultiEdit" | "NotebookEdit" => (2, format!("Değiştirdi  {k}")),
-        "WebSearch" | "WebFetch" => (3, format!("Web'e baktı  {k}")),
-        "Grep" | "Glob" => (5, format!("Aradı  {k}")),
-        _ => (5, t.into()),
+        "Read" => (0, format!("{}  {k}", tr("Okudu"))),
+        "Bash" | "PowerShell" => (1, format!("{}  {k}", tr("Çalıştırdı"))),
+        "Edit" | "Write" | "MultiEdit" | "NotebookEdit" => (2, format!("{}  {k}", tr("Değiştirdi"))),
+        "WebSearch" | "WebFetch" => (3, format!("{}  {k}", tr("Web'e baktı"))),
+        "Grep" | "Glob" => (5, format!("{}  {k}", tr("Aradı"))),
+        _ => (5, cevir(t).into_owned()),
     }
 }
 
 fn adim_ozeti(l: &[&Value]) -> String {
     let mut n = [0; 6];
     for a in l { n[adim_adi(a).0] += 1 }
-    let s: Vec<String> = ["dosya okudu", "komut çalıştırdı", "değişiklik yaptı", "kez web'e baktı", "alt ajan çalıştırdı", "başka adım attı"].iter().zip(n).filter(|x| x.1 > 0).map(|(ad, n)| format!("{n} {ad}")).collect();
-    s.join(", ")
+    let s: Vec<String> = ["{} dosya okudu", "{} komut çalıştırdı", "{} değişiklik yaptı", "{} kez web'e baktı", "{} alt ajan çalıştırdı", "{} başka adım attı"].iter().zip(n).filter(|x| x.1 > 0).map(|(ad, n)| doldur(tr(ad), &[n.to_string()])).collect();
+    let s = s.join(", ");
+    s[..1].to_uppercase() + &s[1..]
 }
 
 /// Art arda gelen adımlar tek satırda toplanır; açılınca her biri ayrıca açılabilir.
@@ -89,16 +90,16 @@ fn adimlar(l: &[&Value], g: &Acik, o: &mut Vec<Blok>) {
     let id = format!("grup{}", m(ilk, "id"));
     let hata = l.iter().filter(|a| a["status"] == "error").count();
     let acik = g.acik.contains(&id);
-    o.push(Blok { sag: if hata > 0 { format!("{hata} hata") } else { String::new() }.into(), acik, ..b("adim", id, adim_ozeti(l)) });
+    o.push(Blok { sag: if hata > 0 { trf!("{} hata", hata) } else { String::new() }.into(), acik, ..b("adim", id, adim_ozeti(l)) });
     if !acik { return }
     for a in l {
         let id = m(a, "id");
         let acik = g.acik.contains(id);
         let ad = adim_adi(a).1;
-        o.push(Blok { sag: if a["status"] == "error" { "hata" } else { "" }.into(), acik, ..b("satir", id, if a["parent"].is_string() { format!("    {ad}") } else { ad }) });
+        o.push(Blok { sag: if a["status"] == "error" { tr("hata") } else { "" }.into(), acik, ..b("satir", id, if a["parent"].is_string() { format!("    {ad}") } else { ad }) });
         if acik {
             let t = g.cikti.get(id).map_or(m(a, "detail"), String::as_str);
-            o.push(yazi::blok("ayrinti", if t.is_empty() { "Çıktı yok" } else { t }));
+            o.push(yazi::blok("ayrinti", if t.is_empty() { tr("Çıktı yok") } else { t }));
         }
     }
 }
@@ -126,15 +127,15 @@ fn degisen(baslik: &str, nokta: &str, dosyalar: &[Value], g: &Acik, o: &mut Vec<
     let id = format!("nokta{nokta}");
     let acik = g.acik.contains(&id);
     // `yazi_dugme`: geri alma düğmesinin yazısı
-    let dugme = if g.zorla.contains(nokta) { "Yine de geri al" } else { "Geri al" };
-    o.push(Blok { sag: format!("+{} −{}", say("ek"), say("sil")).into(), acik, dugme: dugme.into(), ..b("degisen", nokta, format!("{} dosya {baslik}", dosyalar.len())) });
+    let dugme = if g.zorla.contains(nokta) { tr("Yine de geri al") } else { tr("Geri al") };
+    o.push(Blok { sag: format!("+{} −{}", say("ek"), say("sil")).into(), acik, dugme: dugme.into(), ..b("degisen", nokta, doldur(tr(baslik), &[dosyalar.len().to_string()])) });
     if !acik { return }
     for d in dosyalar {
         let id = format!("{nokta}{AYRAC}{}", m(d, "yol"));
         let acik = g.acik.contains(&id);
-        let tur = match m(d, "tur") { "yeni" => "yeni  ", "silindi" => "silindi  ", _ => "" };
+        let tur = tr(match m(d, "tur") { "yeni" => "yeni  ", "silindi" => "silindi  ", _ => "" });
         o.push(Blok { sag: format!("{tur}+{} −{}", d["ek"].as_u64().unwrap_or(0), d["sil"].as_u64().unwrap_or(0)).into(), acik, ..b("dosya", &id, m(d, "yol")) });
-        if acik { o.push(yazi::blok("ayrinti", g.yama.get(&id).map_or("Yükleniyor", String::as_str))) }
+        if acik { o.push(yazi::blok("ayrinti", g.yama.get(&id).map_or(tr("Yükleniyor"), String::as_str))) }
     }
 }
 
@@ -155,24 +156,24 @@ pub fn kayit(k: &Value, sira: usize, g: &Acik) -> Vec<Blok> {
         // Değişikliğin kendi satırı "Geri alındı" olur
         "hafiza_geri" => {}
         "geri" => {
-            o.push(yazi::blok("not", "Değişiklikler geri alındı"));
-            degisen("eski hâline döndü", m(k, "nokta"), dizi(&k["degisen"]), g, &mut o);
+            o.push(yazi::blok("not", tr("Değişiklikler geri alındı")));
+            degisen("{} dosya eski hâline döndü", m(k, "nokta"), dizi(&k["degisen"]), g, &mut o);
         }
         _ => {
             o = parcalar(dizi(&k["parcalar"]), g);
-            if let Some(h) = k["hata"].as_str() { o.push(yazi::blok(if h == "Durduruldu." { "not" } else { "hata" }, h)) }
+            if let Some(h) = k["hata"].as_str() { o.push(yazi::blok(if h == "Durduruldu." { "not" } else { "hata" }, cevir(h).as_ref())) }
             for (i, h) in dizi(&k["hafiza"]).iter().enumerate() {
-                let ne = match m(h, "op") { "edit" => "Düzelttim", "archive" => "Eskiye ayırdım", "restore" => "Geri getirdim", "approve" => "Kaydettim", "reject" => "Kaydetmedim", "confirm" => "Hâlâ doğru", _ => "Hafızaya ekledim" };
+                let ne = tr(match m(h, "op") { "edit" => "Düzelttim", "archive" => "Eskiye ayırdım", "restore" => "Geri getirdim", "approve" => "Kaydettim", "reject" => "Kaydetmedim", "confirm" => "Hâlâ doğru", _ => "Hafızaya ekledim" });
                 let id = format!("{}{AYRAC}{i}", k["an"]);
                 let alindi = g.alinan.contains(&id);
-                o.push(Blok { sag: if alindi { "Geri alındı" } else { ne }.into(), dugme: if alindi || dizi(&h["geri"]).is_empty() { "" } else { "Geri al" }.into(), ..b("hafiza", id, crate::icarus::ozne_at(m(h, "metin"))) });
+                o.push(Blok { sag: if alindi { tr("Geri alındı") } else { ne }.into(), dugme: if alindi || dizi(&h["geri"]).is_empty() { "" } else { tr("Geri al") }.into(), ..b("hafiza", id, crate::icarus::ozne_at(m(h, "metin"))) });
             }
-            if k["hafiza_olmayan"].is_u64() { o.push(yazi::blok("not", "Hafızada istenen bir değişiklik yapılmadı.")) }
+            if k["hafiza_olmayan"].is_u64() { o.push(yazi::blok("not", tr("Hafızada istenen bir değişiklik yapılmadı."))) }
             let d = &k["degisen"];
-            degisen("değişti", m(d, "nokta"), dizi(&d["dosyalar"]), g, &mut o);
-            if let Some(n) = d["neden"].as_str() { o.push(yazi::blok("not", format!("Bu yanıtın değişiklikleri geri alınamaz: {n}"))) }
+            degisen("{} dosya değişti", m(d, "nokta"), dizi(&d["dosyalar"]), g, &mut o);
+            if let Some(n) = d["neden"].as_str() { o.push(yazi::blok("not", trf!("Bu yanıtın değişiklikleri geri alınamaz: {}", cevir(n)))) }
             let atlanan = dizi(&d["atlanan"]).len();
-            if atlanan > 0 { o.push(yazi::blok("not", format!("{atlanan} dosya korunamadı (çok büyük ya da o an açıktı), geri alma onları kapsamaz."))) }
+            if atlanan > 0 { o.push(yazi::blok("not", trf!("{} dosya korunamadı (çok büyük ya da o an açıktı), geri alma onları kapsamaz.", atlanan))) }
             o.push(b("alt", sira.to_string(), sure(k["sure_ms"].as_u64().unwrap_or(0))));
         }
     }
@@ -192,7 +193,7 @@ pub fn tek_secim(s: &Value) -> bool {
 pub fn soru(s: &Value, g: &Acik) -> Vec<Blok> {
     let id = m(s, "id");
     if s["tur"] == "izin" {
-        let bas = if m(s, "baslik").is_empty() { "Bu işlem için iznin gerekiyor".into() } else { format!("İzin istiyor: {}", m(s, "baslik")) };
+        let bas = if m(s, "baslik").is_empty() { tr("Bu işlem için iznin gerekiyor").into() } else { trf!("İzin istiyor: {}", cevir(m(s, "baslik"))) };
         return vec![Blok { sag: m(s, "ayrinti").into(), ..b("izin", id, bas) }];
     }
     let mut o = Vec::new();
@@ -206,7 +207,7 @@ pub fn soru(s: &Value, g: &Acik) -> Vec<Blok> {
         }
     }
     let tam = dizi(&s["sorular"]).iter().all(|q| g.secilen.get(&format!("{id}{AYRAC}{}", m(q, "id"))).is_some_and(|l| !l.is_empty()));
-    o.push(Blok { sag: if tek_secim(s) { "" } else { "Gönder" }.into(), acik: tam, ..b("soru-alt", id, "") });
+    o.push(Blok { sag: if tek_secim(s) { "" } else { tr("Gönder") }.into(), acik: tam, ..b("soru-alt", id, "") });
     o
 }
 
@@ -233,8 +234,8 @@ pub fn gonderen(metin: &str) -> (&'static str, &str) {
 fn mesaj(metin: &str, ekler: &str, resimler: Vec<slint::Image>) -> Vec<Blok> {
     match gonderen(metin) {
         // Haber "ad (kimlik): ne" biçimindedir; kimlik okuyana bir şey söylemez
-        ("haber", k) => k.split("\n\n").filter(|s| !s.trim().is_empty()).map(|s| yazi::blok("not", match s.split_once(" (").and_then(|(ad, kalan)| Some((ad, kalan.split_once("): ")?.1))) { Some((ad, ne)) => format!("{ad}: {ne}"), None => s.into() })).collect(),
-        ("yonetici", k) => vec![yazi::blok("not", "Yönetici yazdı"), yazi::blok("ben", k)],
+        ("haber", k) => k.split("\n\n").filter(|s| !s.trim().is_empty()).map(|s| yazi::blok("not", match s.split_once(" (").and_then(|(ad, kalan)| Some((ad, kalan.split_once("): ")?.1))) { Some((ad, ne)) => format!("{ad}: {}", cevir(ne)), None => cevir(s).into_owned() })).collect(),
+        ("yonetici", k) => vec![yazi::blok("not", tr("Yönetici yazdı")), yazi::blok("ben", k)],
         _ => vec![Blok { sag: ekler.into(), resimler: slint::ModelRc::new(slint::VecModel::from(resimler)), ..yazi::blok("ben", metin) }],
     }
 }
@@ -242,9 +243,13 @@ fn mesaj(metin: &str, ekler: &str, resimler: Vec<slint::Image>) -> Vec<Blok> {
 /// Süren yanıtta o an ne yapıldığı.
 pub fn yapilan(l: &[Value]) -> String {
     match l.last() {
-        Some(p) if p["kind"] == "tool" && p["status"] == "running" => adim_adi(p).1.replace("Okudu", "Okuyor").replace("Çalıştırdı", "Çalıştırıyor").replace("Değiştirdi", "Değiştiriyor").replace("Aradı", "Arıyor").replace("aradı", "arıyor").replace("baktı", "bakıyor"),
-        Some(p) if p["kind"] == "text" => "Yazıyor".into(),
-        _ => "Düşünüyor".into(),
+        Some(p) if p["kind"] == "tool" && p["status"] == "running" => {
+            let ad = adim_adi(p).1;
+            [("Okudu", "Okuyor"), ("Çalıştırdı", "Çalıştırıyor"), ("Değiştirdi", "Değiştiriyor"), ("Web'de aradı", "Web'de arıyor"), ("Web'e baktı", "Web'e bakıyor"), ("Aradı", "Arıyor")].iter()
+                .find_map(|(oldu, olur)| ad.strip_prefix(tr(oldu)).filter(|k| k.starts_with("  ")).map(|k| format!("{}{k}", tr(olur)))).unwrap_or(ad)
+        }
+        Some(p) if p["kind"] == "text" => tr("Yazıyor").into(),
+        _ => tr("Düşünüyor").into(),
     }
 }
 
@@ -286,6 +291,7 @@ mod testler {
         assert_eq!((tur(&b), b[1].metin.as_str(), b[1].sag.as_str()), (vec!["p", "adim"], "1 dosya okudu, 1 komut çalıştırdı", "1 hata"));
         g.acik.extend(["grup1".into(), "1".into()]);
         assert_eq!(tur(&parcalar(&l, &g)), ["p", "adim", "satir", "ayrinti", "satir"]);
+        assert_eq!(adim_adi(&json!({"title": "$ cd /c\r\n  git add\n\ngit push"})), (1, "Çalıştırdı  cd /c git add git push".into()));
     }
 
     #[test]

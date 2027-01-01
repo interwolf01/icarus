@@ -1,6 +1,6 @@
 //! Ekran ile motor arasındaki orta parça: motordan geleni gösterir, tıklananı motora iletir.
 //! Sohbetlerin aslı motordadır; burada yalnız açık sohbetin kopyası ve henüz gönderilmemiş seçimler durur.
-use crate::{Blok, Ek, Kayit, Pencere, Kaynak, Limit, Secenek, Serit, Sohbet, bloklar::{self, AYRAC, Acik, dizi, m, son_ad}, guncelle, icarus, motor::Motor, resim, sistem, tutamac, yazi};
+use crate::{Blok, Ek, Kayit, Pencere, Kaynak, Limit, Secenek, Serit, Sohbet, bloklar::{self, AYRAC, Acik, dizi, m, son_ad}, dil::{self, cevir, tr}, guncelle, icarus, motor::Motor, resim, sistem, tutamac, trf, yazi};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel};
 use std::{
@@ -34,6 +34,8 @@ type Yanit = Box<dyn FnOnce(&Rc<Uygulama>, Result<Value, String>)>;
 struct Canli {
     parcalar: Vec<Value>,
     basladi: Instant,
+    /// Yanıt tamam, yalnız arka plan işi bekleniyor
+    arka: bool,
 }
 
 #[derive(Default)]
@@ -145,10 +147,10 @@ fn simdi() -> u64 {
 }
 
 fn efor_adi(e: &str) -> &str {
-    match e {
+    tr(match e {
         "low" => "Hafif", "medium" => "Orta", "high" => "Yüksek", "xhigh" => "Çok yüksek", "max" => "Azami", "ultra" => "Ultra", "persistent" => "Sürekli",
         _ => e,
-    }
+    })
 }
 
 fn kaynak_id(secim: &Value) -> String {
@@ -162,17 +164,22 @@ fn pencereler(kota: &Value) -> Vec<&Value> {
     l
 }
 
+/// Kaynağın neden kullanılamadığı.
+fn baglanti_yok(kota: &Value) -> Option<&'static str> {
+    if kota["kurulu"] == false { Some(tr("kurulu değil")) } else if kota["giris"] == false { Some(tr("giriş yapılmadı")) } else { None }
+}
+
 fn kota_yazi(kota: &Value) -> String {
-    pencereler(kota).iter().map(|x| format!("{} %{}", m(x, "ad"), x["yuzde"].as_u64().unwrap_or(0))).collect::<Vec<_>>().join(" · ")
+    pencereler(kota).iter().map(|x| trf!("{} %{}", cevir(m(x, "ad")), x["yuzde"].as_u64().unwrap_or(0))).collect::<Vec<_>>().join(" · ")
 }
 
 /// Limitin yenilenmesine kalan süre.
 fn kalan(an: u64, simdi: u64) -> String {
     match an.saturating_sub(simdi).div_ceil(60_000) {
-        0 => "yenilendi".into(),
-        d if d < 60 => format!("{d} dk sonra yenilenir"),
-        d if d < 48 * 60 => format!("{} sa {} dk sonra yenilenir", d / 60, d % 60),
-        d => format!("{} gün sonra yenilenir", d / 1440),
+        0 => tr("yenilendi").into(),
+        d if d < 60 => trf!("{} dk sonra yenilenir", d),
+        d if d < 48 * 60 => trf!("{} sa {} dk sonra yenilenir", (d / 60), (d % 60)),
+        d => trf!("{} gün sonra yenilenir", (d / 1440)),
     }
 }
 
@@ -181,7 +188,7 @@ impl Veri {
     fn kaynaklar(&self) -> Vec<(String, &'static str, &'static str, String)> {
         SAGLAYICILAR.iter().flat_map(|&(id, ad)| {
             let ek = if id == "claude" { &self.hesaplar[..] } else { &[] };
-            std::iter::once((id.to_string(), id, ad, if ek.is_empty() { String::new() } else { "Terminal".into() })).chain(ek.iter().map(move |h| (format!("{id}:{}", m(h, "id")), id, ad, m(h, "ad").to_string())))
+            std::iter::once((id.to_string(), id, ad, if ek.is_empty() { String::new() } else { "Terminal".into() })).chain(ek.iter().map(move |h| (format!("{id}:{}", m(h, "id")), id, ad, cevir(m(h, "ad")).into_owned())))
         }).collect()
     }
 }
@@ -193,7 +200,7 @@ impl Veri {
         let ara = |l: &[Value]| l.iter().find(|k| k["id"] == *self.secili_kayit).cloned();
         let soz = |k: &Value| (m(k, "id").to_string(), icarus::soru_metni(k));
         if !hafizada { return self.hafiza_sorular.first().map(soz) }
-        ara(&self.hafiza_sorular).as_ref().map(soz).or_else(|| ara(&self.hafiza).map(|k| (m(&k, "id").into(), format!("“{}” kaydına bakıyoruz.", icarus::ozne_at(m(&k, "metin")).trim_end_matches('.')))))
+        ara(&self.hafiza_sorular).as_ref().map(soz).or_else(|| ara(&self.hafiza).map(|k| (m(&k, "id").into(), trf!("“{}” kaydına bakıyoruz.", icarus::ozne_at(m(&k, "metin")).trim_end_matches('.')))))
     }
 
     /// Aynı söz üst üste iki kez yazılmaz.
@@ -210,7 +217,7 @@ const SABIT: &str = "Sabitlenenler";
 const BOLUM: &str = "bolum:";
 
 fn not_adi(metin: &str) -> &str {
-    metin.lines().map(|s| s.trim_start_matches('#').trim()).find(|s| !s.is_empty()).unwrap_or("Boş not")
+    metin.lines().map(|s| s.trim_start_matches('#').trim()).find(|s| !s.is_empty()).unwrap_or(tr("Boş not"))
 }
 
 thread_local! { static KAPANIS: Timer = Timer::default(); }
@@ -324,6 +331,17 @@ impl Uygulama {
         p.on_sekme_ac({ let u = u.clone(); move |s| u.sekme_ac(s) });
         u.yonetim_kur(p);
         u.hafiza_kur(p);
+        p.on_dil_degis({ let u = u.clone(); move || {
+            if let Err(h) = dil::degistir() { return u.soyle(&trf!("Ayar kaydedilemedi: {}", h)) }
+            dil::slint_dili();
+            u.surum_ciz();
+            u.icarus_ciz();
+            u.liste_ciz();
+            u.secim_ciz();
+            u.durum_ciz();
+            u.gecmis_ciz();
+            u.yonetim_ciz();
+        } });
         p.on_surum_bas(|| {
             SURUM_ELLE.store(true, std::sync::atomic::Ordering::Relaxed);
             match guncelle::durum() {
@@ -368,6 +386,13 @@ impl Uygulama {
         p.on_model_gizle(f(|u, id| u.model_gizle(&id)));
         p.on_favori_sec({ let u = u.clone(); move |n| { let id = { let d = u.d.borrow(); d.favoriler.iter().filter(|x| !d.gizli.contains(x)).nth(n as usize - 1).cloned() }; if let Some(id) = id { u.sec("model", &id) } } });
         p.on_hesap(f(|u, h| {
+            if let Some(s) = h.strip_prefix('?') {
+                return sistem::baglanti_ac(match s { "codex" => "https://openai.com/codex/", "antigravity" => "https://antigravity.google/download", _ => "https://claude.com/product/claude-code" })
+            }
+            if let Some(s) = h.strip_prefix('@') {
+                u.soyle("Tarayıcıda giriş sayfası açılıyor. Onaylayınca burası kendiliğinden yenilenir.");
+                return u.iste("hesap_giris", json!({"saglayici": s, "hesap": ""}), Uygulama::hata_goster)
+            }
             if let Some(h) = h.strip_prefix('-') { return u.iste("hesap_sil", json!({"hesap": h}), Uygulama::hata_goster) }
             u.soyle("Tarayıcıda giriş sayfası açılıyor. Orada terminaldeki hesap açıksa önce masaüstündeki hesabına geç, sonra onayla.");
             if h == "+" { u.iste("hesap_ekle", json!({}), Uygulama::hata_goster) } else { u.iste("hesap_giris", json!({"hesap": h.as_str()}), Uygulama::hata_goster) }
@@ -410,26 +435,26 @@ impl Uygulama {
     fn surum_ciz(self: &Rc<Self>) {
         use guncelle::Durum as G;
         let Some(p) = self.p.upgrade() else { return };
-        let surum = format!("Sürüm {}", guncelle::surum());
+        let surum = trf!("Sürüm {}", guncelle::surum());
         let (ad, dugme, alt) = match guncelle::durum() {
             G::Bakilmadi => (surum, "Denetle", String::new()),
             G::Bakiliyor => (surum, "Bakılıyor…", String::new()),
             G::Guncel => (surum, "Güncel", String::new()),
             G::Bakilamadi(h) => (surum, "Yeniden dene", h),
-            G::Var(no) => (format!("Yeni sürüm {no}"), "Güncelle", String::new()),
-            G::Iniyor => ("Yeni sürüm iniyor…".into(), "", String::new()),
-            G::Hazir => ("Yeniden açılıyor…".into(), "", String::new()),
+            G::Var(no) => (trf!("Yeni sürüm {}", no), "Güncelle", String::new()),
+            G::Iniyor => (tr("Yeni sürüm iniyor…").into(), "", String::new()),
+            G::Hazir => (tr("Yeniden açılıyor…").into(), "", String::new()),
             G::Hata(h) => (surum, "Güncelle", h),
         };
         p.set_surum(ad.into());
-        p.set_surum_dugme(dugme.into());
-        p.set_surum_alt(if alt.is_empty() { guncelle::hafiza_yazisi().map_or(String::new(), |s| format!("Hafıza motoru {s}")) } else { alt }.into());
+        p.set_surum_dugme(tr(dugme).into());
+        p.set_surum_alt(if alt.is_empty() { guncelle::hafiza_yazisi().map_or(String::new(), |s| trf!("Hafıza motoru {}", s)) } else { cevir(&alt).into_owned() }.into());
     }
 
     fn surum_degisti(self: &Rc<Self>) {
         self.surum_ciz();
         match guncelle::durum() {
-            guncelle::Durum::Var(no) if !self.d.borrow().icarus => self.soyle(&format!("Yeni sürüm {no} hazır. Icarus sekmesinden güncelleyebilirsin.")),
+            guncelle::Durum::Var(no) if !self.d.borrow().icarus => self.soyle(&trf!("Yeni sürüm {} hazır. Icarus sekmesinden güncelleyebilirsin.", no)),
             // Satır dar: kullanıcının başlattığı işin hatası bütünüyle bildirimde yazar
             guncelle::Durum::Hata(h) | guncelle::Durum::Bakilamadi(h) if SURUM_ELLE.load(std::sync::atomic::Ordering::Relaxed) => self.soyle(&h),
             guncelle::Durum::Hazir => {
@@ -479,7 +504,7 @@ impl Uygulama {
         {
             let d = self.d.borrow();
             p.set_selam(icarus::selam().into());
-            p.set_icarus_hata(d.hafiza_hata.clone().unwrap_or_default().into());
+            p.set_icarus_hata(cevir(d.hafiza_hata.as_deref().unwrap_or_default()).as_ref().into());
             p.set_hafiza_sayi(d.hafiza.len() as i32);
             p.set_soru_sayi(d.hafiza_sorular.len() as i32);
             p.set_icarus_soru(d.hafiza_sorular.first().map(icarus::soru_metni).unwrap_or_default().into());
@@ -558,7 +583,7 @@ impl Uygulama {
             let id = m(&n, "id").to_string();
             self.iste("not_yaz", json!({"not": id, "metin": n["metin"]}), move |u, r| if let Err(h) = r {
                 u.d.borrow_mut().kirli.insert(id);
-                u.soyle(&format!("Not henüz kaydedilemedi, pencereyi kapatma. {h}"));
+                u.soyle(&trf!("Not henüz kaydedilemedi, pencereyi kapatma. {}", h));
             });
         }
     }
@@ -622,7 +647,7 @@ impl Uygulama {
     /// Kutunun üstünde kısa süre duran söz.
     fn soyle(self: &Rc<Self>, metin: &str) {
         let Some(p) = self.p.upgrade() else { return };
-        p.set_bildirim(metin.into());
+        p.set_bildirim(cevir(metin).as_ref().into());
         let z = self.p.clone();
         self.bildirim.start(TimerMode::SingleShot, Duration::from_secs(7), move || if let Some(p) = z.upgrade() { p.set_bildirim("".into()) });
     }
@@ -632,7 +657,7 @@ impl Uygulama {
         for v in l {
             if v["olay"].is_string() { canli |= self.olay(v); continue }
             let Some(f) = v["no"].as_u64().and_then(|n| self.bekleyen.borrow_mut().remove(&n)) else { continue };
-            f(self, match v["hata"].as_str() { Some(h) => Err(h.into()), None => Ok(v["sonuc"].clone()) });
+            f(self, match v["hata"].as_str() { Some(h) => Err(cevir(h).into()), None => Ok(v["sonuc"].clone()) });
         }
         if canli { self.canli_ciz() }
     }
@@ -704,11 +729,19 @@ impl Uygulama {
                 {
                     let mut d = self.d.borrow_mut();
                     d.kayitlar.push(json!({"tur": "ben", "metin": v["metin"], "ekler": v["ekler"], "soru": v["soru"]}));
-                    d.canli = Some(Canli { parcalar: Vec::new(), basladi: Instant::now() });
+                    d.canli = Some(Canli { parcalar: Vec::new(), basladi: Instant::now(), arka: false });
                     d.sorular.clear();
                 }
                 self.gecmis_ciz();
                 self.durum_ciz();
+            }
+            "arka" => {
+                if acik {
+                    if let Some(c) = &mut self.d.borrow_mut().canli { c.arka = v["sayi"].as_u64() > Some(0) }
+                    self.canli_ciz();
+                    self.durum_ciz();
+                }
+                self.yonetim_olayi(&id, &v);
             }
             "metin" | "adim" | "araya" if acik => if let Some(c) = &mut self.d.borrow_mut().canli {
                 if v["olay"] == "araya" { c.parcalar.push(json!({"kind": "araya", "text": v["metin"]})) } else { bloklar::isle(&mut c.parcalar, &v) }
@@ -728,7 +761,7 @@ impl Uygulama {
                 let k = &v["kayit"];
                 if k["hata"] != "Durduruldu." {
                     let metin = k["hata"].as_str().map_or_else(|| bloklar::yanit_metni(k), String::from);
-                    self.haber_ver(&id, if metin.is_empty() { "İş bitti." } else { &metin });
+                    self.haber_ver(&id, if metin.is_empty() { tr("İş bitti.") } else { &metin });
                 }
                 if acik {
                     let mut d = self.d.borrow_mut();
@@ -769,6 +802,7 @@ impl Uygulama {
                 if self.d.borrow().icarus { self.icarus_ciz() }
                 if let Some(h) = v["hata"].as_str() { self.soyle(h) }
             }
+            "giris" if m(&v, "durum") == "oldu" && m(&v, "hesap").is_empty() => { let ad = SAGLAYICILAR.iter().find(|s| v["saglayici"] == s.0).map_or("Claude", |s| s.1); self.soyle(&trf!("{} bağlandı.", ad)) }
             "giris" => self.soyle(match m(&v, "durum") {
                 "oldu" => "Claude hesabı bağlandı.",
                 "ayni" => "Bağlandı, ama bu terminaldeki hesabın aynısı. Tarayıcıda öteki hesabına geçip yeniden ekle.",
@@ -787,7 +821,7 @@ impl Uygulama {
             let d = self.d.borrow();
             d.sohbetler.iter().find(|s| s["id"] == id).is_some_and(|s| sistem::notchta_goster(h, m(s, "saglayici"), m(s, "ad"), izin))
         };
-        if !notchta { self.haber_ver(id, if izin { "Senden izin bekliyor." } else { "Sana bir sorusu var." }) }
+        if !notchta { self.haber_ver(id, tr(if izin { "Senden izin bekliyor." } else { "Sana bir sorusu var." })) }
     }
 
     /// Windows bildirimi; pencere öndeyse çıkmaz.
@@ -878,7 +912,7 @@ impl Uygulama {
                 d.sorular = dizi(&c["sorular"]).to_vec();
                 d.canli = c.is_object().then(|| {
                     let gecen = Duration::from_millis(c["sure_ms"].as_u64().unwrap_or(0));
-                    Canli { parcalar: dizi(&c["parcalar"]).to_vec(), basladi: Instant::now().checked_sub(gecen).unwrap_or_else(Instant::now) }
+                    Canli { parcalar: dizi(&c["parcalar"]).to_vec(), basladi: Instant::now().checked_sub(gecen).unwrap_or_else(Instant::now), arka: c["arka"].as_u64() > Some(0) }
                 });
             }
             u.gecmis_ciz();
@@ -1004,7 +1038,7 @@ impl Uygulama {
                     let id = id.to_string();
                     self.iste("cikti", json!({"sohbet": sohbet, "ad": ad}), move |u, r| if let Ok(Value::String(t)) = r {
                         // shortcut: 200 bin harften sonrası ekrana gelmez, çok uzun günlük okunacaksa dosyada açılmalı
-                        let t = if t.len() > 200_000 { t.chars().take(200_000).chain("\n… devamı uzun olduğu için gösterilmedi".chars()).collect() } else { t };
+                        let t = if t.len() > 200_000 { t.chars().take(200_000).chain(tr("\n… devamı uzun olduğu için gösterilmedi").chars()).collect() } else { t };
                         u.d.borrow_mut().gorunum.cikti.insert(id, t);
                         u.gecmis_ciz();
                     });
@@ -1017,7 +1051,7 @@ impl Uygulama {
                     let id = id.to_string();
                     self.iste("degisiklik", json!({"sohbet": sohbet, "nokta": nokta, "yol": yol}), move |u, r| {
                         let t = match r {
-                            Ok(v) => fark_sade(m(&v, "metin")) + if v["kesildi"] == true { "\n… devamı uzun olduğu için gösterilmedi" } else { "" },
+                            Ok(v) => fark_sade(m(&v, "metin")) + if v["kesildi"] == true { tr("\n… devamı uzun olduğu için gösterilmedi") } else { "" },
                             Err(h) => h,
                         };
                         u.d.borrow_mut().gorunum.yama.insert(id, t);
@@ -1182,11 +1216,12 @@ impl Uygulama {
             let k = &d.kota[&id];
             let limitler: Vec<Limit> = pencereler(k).into_iter().map(|x| {
                 let y = x["yuzde"].as_u64().unwrap_or(0);
-                Limit { ad: m(x, "ad").into(), oran: y.min(100) as f32 / 100., yazi: slint::format!("%{y}"), kalan: x["sifirlanma"].as_u64().map_or(String::new(), |s| kalan(s, simdi())).into() }
+                Limit { ad: cevir(m(x, "ad")).as_ref().into(), oran: y.min(100) as f32 / 100., yazi: trf!("%{}", y).into(), kalan: x["sifirlanma"].as_u64().map_or(String::new(), |s| kalan(s, simdi())).into() }
             }).collect();
             let bekliyor = k["bekliyor"] == true;
             let giris = k["giris"] == false || id.contains(':') && k.is_null();
-            Kaynak { not: if giris && bekliyor { "tarayıcıda onayını bekliyor" } else if giris { "giriş yapılmadı" } else if limitler.is_empty() { "limit bilinmiyor" } else { "" }.into(), giris, bekliyor, id: id.split_once(':').map_or("", |x| x.1).into(), ad: ad.into(), alt: alt.into(), saglayici: sag.into(), limitler: ModelRc::new(VecModel::from(limitler)), ..Default::default() }
+            let kurulsuz = k["kurulu"] == false;
+            Kaynak { kurulsuz, not: tr(if kurulsuz { "kurulu değil" } else if giris && bekliyor { "tarayıcıda onayını bekliyor" } else if giris { "giriş yapılmadı" } else if limitler.is_empty() { "limit bilinmiyor" } else { "" }).into(), giris, bekliyor, id: id.split_once(':').map_or("", |x| x.1).into(), ad: ad.into(), alt: alt.into(), saglayici: sag.into(), limitler: ModelRc::new(VecModel::from(limitler)), ..Default::default() }
         }).collect();
         p.set_limitler(ModelRc::new(VecModel::from(l)));
     }
@@ -1217,20 +1252,20 @@ impl Uygulama {
             let (k, mid) = id.split_once('|')?;
             let (_, sag, ad, alt) = d.kaynaklar().into_iter().find(|x| x.0 == k)?;
             let x = model(&d.modeller, sag, mid)?;
-            Some(Secenek { id: id.into(), ad: m(x, "ad").into(), alt: if alt.is_empty() { ad.into() } else { slint::format!("{ad} · {alt}") }, sag: if i < 9 { slint::format!("Ctrl+{}", i + 1) } else { "".into() }, favori: true, ..Default::default() })
+            Some(Secenek { id: id.into(), ad: cevir(m(x, "ad")).as_ref().into(), alt: if alt.is_empty() { ad.into() } else { slint::format!("{ad} · {alt}") }, sag: if i < 9 { slint::format!("Ctrl+{}", i + 1) } else { "".into() }, favori: true, ..Default::default() })
         }).collect() } else { Vec::new() };
-        if !favoriler.is_empty() { gruplar.push((Kaynak { ad: "Favoriler".into(), ..Default::default() }, favoriler)) }
+        if !favoriler.is_empty() { gruplar.push((Kaynak { ad: tr("Favoriler").into(), ..Default::default() }, favoriler)) }
         for (id, sag, ad, alt) in d.kaynaklar() {
             // Eski modeller yalnız aranınca çıkar
-            let l: Vec<Secenek> = dizi(&d.modeller[sag]["liste"]).iter().filter(|x| (x["eski"] != true || !aranan.is_empty()) && format!("{ad} {alt} {}", m(x, "ad")).to_lowercase().contains(aranan))
-                .map(|x| { let id = format!("{id}|{}", m(x, "id")); Secenek { ad: m(x, "ad").into(), alt: if sag == "opencode" { m(x, "aciklama") } else { "" }.into(), favori: fav(&id), gizli: gizli(&id), id: id.into(), ..Default::default() } })
+            let l: Vec<Secenek> = dizi(&d.modeller[sag]["liste"]).iter().filter(|x| (x["eski"] != true || !aranan.is_empty()) && format!("{ad} {alt} {}", cevir(m(x, "ad"))).to_lowercase().contains(aranan))
+                .map(|x| { let id = format!("{id}|{}", m(x, "id")); Secenek { ad: cevir(m(x, "ad")).as_ref().into(), alt: if sag == "opencode" { cevir(m(x, "aciklama")).as_ref().into() } else { "".into() }, favori: fav(&id), gizli: gizli(&id), id: id.into(), ..Default::default() } })
                 .filter(|s| yonet || !s.gizli).collect();
-            if !l.is_empty() { gruplar.push((Kaynak { id: id.into(), ad: ad.into(), alt: alt.into(), saglayici: sag.into(), ..Default::default() }, l)) }
+            if !l.is_empty() || aranan.is_empty() && !yonet && baglanti_yok(&d.kota[&id]).is_some() { gruplar.push((Kaynak { id: id.into(), ad: ad.into(), alt: alt.into(), saglayici: sag.into(), ..Default::default() }, l)) }
         }
         let (mut yer, mut kaynaklar, mut satirlar) = (0., Vec::new(), Vec::new());
         for (mut k, l) in gruplar {
             let kota = &d.kota[k.id.as_str()];
-            let sag = if kota["giris"] == false { "giriş yapılmadı".to_string() } else { kota_yazi(kota) };
+            let sag = baglanti_yok(kota).map_or_else(|| kota_yazi(kota), String::from);
             satirlar.push(Secenek { id: k.id.clone(), gizli: l.iter().all(|s| s.gizli), ad: k.ad.clone(), alt: k.alt.clone(), saglayici: k.saglayici.clone(), sag: sag.into(), baslik: true, ..Default::default() });
             k.yer = yer;
             yer += 38. + 34. * l.len() as f32;
@@ -1251,7 +1286,7 @@ impl Uygulama {
         let s = |id: &str, ad: &str, alt: &str| Secenek { id: id.into(), ad: ad.into(), alt: alt.into(), ..Default::default() };
         let v: Vec<Secenek> = match ne {
             "klasor" => {
-                let mut l = vec![s("+", "Klasör seç…", "Bilgisayarından bir klasör"), s("", "Klasörsüz", "Sohbete özel boş bir klasör açılır")];
+                let mut l = vec![s("+", tr("Klasör seç…"), tr("Bilgisayarından bir klasör")), s("", tr("Klasörsüz"), tr("Sohbete özel boş bir klasör açılır"))];
                 let mut var = HashSet::new();
                 let secili = m(&d.secim, "klasor");
                 l.extend(std::iter::once(secili).chain(d.sohbetler.iter().map(|x| m(x, "klasor"))).filter(|k| !klasorsuz(k) && var.insert(k.to_lowercase())).take(12).map(|k| s(k, son_ad(k), k)));
@@ -1259,10 +1294,10 @@ impl Uygulama {
             }
             "satir" => {
                 let var = !p.get_menu_satir().grup.is_empty();
-                if d.notlarda { &d.not_gruplari } else { &d.gruplar }.iter().map(|g| s(&format!("{GRUP}{}", m(g, "id")), m(g, "ad"), "")).chain(var.then(|| s("yok", "Klasörden çıkar", ""))).collect()
+                if d.notlarda { &d.not_gruplari } else { &d.gruplar }.iter().map(|g| s(&format!("{GRUP}{}", m(g, "id")), m(g, "ad"), "")).chain(var.then(|| s("yok", tr("Klasörden çıkar"), ""))).collect()
             }
-            "grup" => d.gruplar.iter().map(|g| s(&format!("{GRUP}{}", m(g, "id")), m(g, "ad"), "")).chain(d.sohbetler.iter().any(|x| d.y.isaretli.contains(m(x, "id")) && !m(x, "grup").is_empty()).then(|| s("yok", "Klasörden çıkar", ""))).collect(),
-            _ => IZINLER.iter().filter(|i| izin_olur(m(&d.secim, "saglayici"), i.0)).map(|i| s(i.0, i.1, i.2)).collect(),
+            "grup" => d.gruplar.iter().map(|g| s(&format!("{GRUP}{}", m(g, "id")), m(g, "ad"), "")).chain(d.sohbetler.iter().any(|x| d.y.isaretli.contains(m(x, "id")) && !m(x, "grup").is_empty()).then(|| s("yok", tr("Klasörden çıkar"), ""))).collect(),
+            _ => IZINLER.iter().filter(|i| izin_olur(m(&d.secim, "saglayici"), i.0)).map(|i| s(i.0, tr(i.1), tr(i.2))).collect(),
         };
         p.set_secenekler(ModelRc::new(VecModel::from(v)));
     }
@@ -1307,8 +1342,8 @@ impl Uygulama {
         // Aranırken kapalı klasörün içi de görünür
         let kapali = |k: &str| d.aranan.is_empty() && k.strip_prefix(GRUP).and_then(|g| d.grup_adi(g)).is_some_and(|g| g["kapali"] == true);
         let baslik = |k: &str, l: &[Sohbet]| match k.strip_prefix(GRUP).and_then(|g| d.grup_adi(g)) {
-            Some(g) => Sohbet { id: k.into(), grup: k.into(), ad: m(g, "ad").into(), sag: if l.is_empty() { "boş".into() } else { slint::format!("{}", l.len()) }, sabit: g["sabit"] == true, sonra: g["sonra"] == true, derin: g["sonra"] == true, kapali: kapali(k), canli: kapali(k) && l.iter().any(|s| s.canli), baslik: true, ..Default::default() },
-            None => Sohbet { ad: if d.icarus && k.is_empty() { "Hafıza sohbetleri" } else if k.is_empty() { "Klasörsüz" } else { son_ad(k) }.into(), baslik: true, ..Default::default() },
+            Some(g) => Sohbet { id: k.into(), grup: k.into(), ad: m(g, "ad").into(), sag: if l.is_empty() { tr("boş").into() } else { slint::format!("{}", l.len()) }, sabit: g["sabit"] == true, sonra: g["sonra"] == true, derin: g["sonra"] == true, kapali: kapali(k), canli: kapali(k) && l.iter().any(|s| s.canli), baslik: true, ..Default::default() },
+            None => Sohbet { ad: if d.icarus && k.is_empty() { tr("Hafıza sohbetleri") } else if k.is_empty() { tr("Klasörsüz") } else { son_ad(k) }.into(), baslik: true, ..Default::default() },
         };
         // Devam edilecekler ve Sabitlenenler başlığına basılınca kapanır
         let bolum = |ne: &str, ad: &str, l: &[&Sohbet]| {
@@ -1317,7 +1352,7 @@ impl Uygulama {
         };
         let bekler = |k: &str| k == SONRA || k.strip_prefix(GRUP).and_then(|g| d.grup_adi(g)).is_some_and(|g| g["sonra"] == true);
         let bekleyen: Vec<&Sohbet> = gruplar.iter().filter(|g| bekler(&g.0)).flat_map(|g| &g.1).collect();
-        let ust = bolum("sonra", SONRA, &bekleyen);
+        let ust = bolum("sonra", tr(SONRA), &bekleyen);
         let mut l: Vec<Sohbet> = Vec::new();
         for (k, ic) in gruplar {
             if bekler(&k) {
@@ -1325,7 +1360,7 @@ impl Uygulama {
                 if ust.kapali { continue }
                 if k == SONRA { l.extend(ic); continue }
             }
-            let b = if k == SABIT { bolum("sabit", SABIT, &ic.iter().collect::<Vec<_>>()) } else { baslik(&k, &ic) };
+            let b = if k == SABIT { bolum("sabit", tr(SABIT), &ic.iter().collect::<Vec<_>>()) } else { baslik(&k, &ic) };
             let kapali = b.kapali;
             l.push(b);
             if !kapali { l.extend(ic) }
@@ -1348,24 +1383,25 @@ impl Uygulama {
         p.set_saglayici(sag.into());
         let (kaynak, _, _, hesap_adi) = d.kaynaklar().into_iter().find(|k| k.0 == kaynak_id(&d.secim)).unwrap_or((sag.into(), "", "", String::new()));
         p.set_model_id(format!("{kaynak}|{}", mo.map_or(mid, |x| m(x, "id"))).into());
-        p.set_model(mo.map_or(if mid.is_empty() { ad } else { mid }, |x| m(x, "ad")).into());
-        p.set_klasor(if klasorsuz(klasor) { "yok" } else { son_ad(klasor) }.into());
+        p.set_model(mo.map_or(if mid.is_empty() { ad } else { mid }.into(), |x| cevir(m(x, "ad"))).as_ref().into());
+        p.set_klasor(if klasorsuz(klasor) { tr("yok") } else { son_ad(klasor) }.into());
         p.set_klasor_yol(if klasorsuz(klasor) { "" } else { klasor }.into());
         p.set_izin(izin.into());
-        p.set_izin_ad(IZINLER.iter().find(|i| i.0 == izin).map_or(izin, |i| i.1).into());
+        p.set_izin_ad(IZINLER.iter().find(|i| i.0 == izin).map_or(izin, |i| tr(i.1)).into());
         let ekler: Vec<Ek> = d.ekler.iter().map(|y| Ek { ad: son_ad(y).into(), resimli: resim::resim_mi(y), resim: d.gorunum.resimler.get(y).cloned().flatten().unwrap_or_default().0 }).collect();
         if !p.get_ekler().iter().eq(ekler.iter().cloned()) { p.set_ekler(ModelRc::new(VecModel::from(ekler))) }
 
-        let kota = kota_yazi(&d.kota[&kaynak]);
-        let mut k = vec![if kota.is_empty() { "Limitler".to_string() } else { format!("{}: {kota}", if hesap_adi.is_empty() { "Kota" } else { &hesap_adi }) }];
+        let yok = baglanti_yok(&d.kota[&kaynak]);
+        let kota = yok.map_or_else(|| kota_yazi(&d.kota[&kaynak]), String::from);
+        let mut k = vec![if kota.is_empty() { tr("Limitler").to_string() } else { format!("{}: {kota}", if hesap_adi.is_empty() && yok.is_some() { ad } else if hesap_adi.is_empty() { tr("Kota") } else { &hesap_adi }) }];
         let bilgi = d.sohbetler.iter().find(|s| m(s, "id") == d.acik);
-        if let Some((dolu, sinir)) = bilgi.and_then(|b| Some((b["doluluk"]["dolu"].as_u64()?, b["doluluk"]["sinir"].as_u64().filter(|s| *s > 0)?))) { k.push(format!("Sohbet %{} dolu", (dolu * 100).div_ceil(sinir))) }
+        if let Some((dolu, sinir)) = bilgi.and_then(|b| Some((b["doluluk"]["dolu"].as_u64()?, b["doluluk"]["sinir"].as_u64().filter(|s| *s > 0)?))) { k.push(trf!("Sohbet %{} dolu", (dolu * 100).div_ceil(sinir))) }
         p.set_kullanim(k.join(" · ").into());
 
         let eforlar = mo.map_or(&[][..], |x| dizi(&x["eforlar"]));
         let secili = Some(m(&d.secim, "efor")).filter(|e| !e.is_empty()).or_else(|| mo.map(|x| m(x, "varsayilan_efor")).filter(|e| !e.is_empty()));
         let yer = secili.and_then(|e| eforlar.iter().position(|x| x == e));
-        let ad = match (eforlar.is_empty(), secili) { (true, _) => "", (_, None) => "Varsayılan efor", (_, Some(e)) => efor_adi(e) };
+        let ad = match (eforlar.is_empty(), secili) { (true, _) => "", (_, None) => tr("Varsayılan efor"), (_, Some(e)) => efor_adi(e) };
         self.serit.ayarla(eforlar.len().max(1), yer.unwrap_or(eforlar.len() / 2), ad);
     }
 
@@ -1373,18 +1409,19 @@ impl Uygulama {
     fn durum_ciz(&self) {
         let Some(p) = self.p.upgrade() else { return };
         let d = self.d.borrow();
-        self.serit.is(d.canli.as_ref().map(|c| c.basladi));
+        self.serit.is(d.canli.as_ref().filter(|c| !c.arka).map(|c| c.basladi));
         let bekleyen = d.sorular.first();
-        p.set_ipucu(if !d.bagli { "Motora bağlanılıyor" }
+        p.set_ipucu(tr(if !d.bagli { "Motora bağlanılıyor" }
             else if d.duzenlenen.is_some() { "Sıradaki mesajı düzenle" }
             else if bekleyen.is_some_and(|s| s["tur"] == "izin") { "Buraya yazarsan izin verilmez, yazdığın nedeni olarak iletilir" }
             else if bekleyen.is_some() { "Bir seçenek seç ya da kendi cevabını yaz" }
+            else if d.canli.as_ref().is_some_and(|c| c.arka) { "Yazabilirsin, arkadaki iş sürer" }
             else if d.canli.is_some() && matches!(m(&d.secim, "saglayici"), "antigravity" | "opencode") { "Yazdığın sıraya girer" }
-            else if d.canli.is_some() { "Enter sıraya koyar, Ctrl+Enter hemen araya girer" }
+            else if d.canli.is_some() { "Enter hemen iletir, Ctrl+Enter sıraya koyar" }
             else if d.icarus { match d.konu(p.get_sayfa() == "hafiza") { Some((_, s)) if s.ends_with('?') => "Cevabını yaz", Some(_) => "Bu kaydı sor ya da düzelt", None => "Hafızanı sor ya da düzelt" } }
             else if d.kuruyor() { "Ne bitirilsin? Yazıp gönderince başlar" }
             else if d.sekme == 1 && d.sohbetler.iter().any(|s| s["id"] == *d.acik && yonetim::yonetici_mi(s)) { "Yöneticiye yaz" }
-            else if d.acik.is_empty() { "Bir iş ya da soru yaz" } else { "Devam et" }.into());
+            else if d.acik.is_empty() { "Bir iş ya da soru yaz" } else { "Devam et" }).into());
     }
 
     fn gecmis_ciz(&self) {
@@ -1408,15 +1445,16 @@ impl Uygulama {
         let mut l = Vec::new();
         if let Some(c) = &d.canli {
             l = bloklar::parcalar(&c.parcalar, &d.gorunum);
-            if d.sorular.is_empty() { l.push(Blok { sag: bloklar::sure(c.basladi.elapsed().as_millis() as u64).into(), ..yazi::blok("canli", bloklar::yapilan(&c.parcalar)) }) }
+            if c.arka { l.push(yazi::blok("canli", tr("Yanıt tamam, arkada iş sürüyor. Durdur onu da keser"))) }
+            else if d.sorular.is_empty() { l.push(Blok { sag: bloklar::sure(c.basladi.elapsed().as_millis() as u64).into(), ..yazi::blok("canli", bloklar::yapilan(&c.parcalar)) }) }
         }
         for s in &d.sorular { l.extend(bloklar::soru(s, &d.gorunum)) }
-        for s in &d.sira { l.push(Blok { id: m(s, "id").into(), dugme: if s["durdurur"] == true { "Durdurup gönder" } else { "Hemen gönder" }.into(), ..yazi::blok("sira", bloklar::gonderen(m(s, "metin")).1.lines().next().unwrap_or_default()) }) }
+        for s in &d.sira { l.push(Blok { id: m(s, "id").into(), dugme: tr(if s["durdurur"] == true { "Durdurup gönder" } else { "Hemen gönder" }).into(), ..yazi::blok("sira", bloklar::gonderen(m(s, "metin")).1.lines().next().unwrap_or_default()) }) }
         // Icarus sorusunu sohbetin içinde sorar; yanıt sürerken araya girmez
         if d.icarus && d.canli.is_none() && d.sira.is_empty() {
             match d.konu(self.p.upgrade().is_some_and(|p| p.get_sayfa() == "hafiza")) {
                 Some((_, soz)) => if d.yeni_soz(&soz) { l.extend(yazi::bloklar(&soz)) },
-                None if d.kayitlar.is_empty() => l.extend(yazi::bloklar("Bildiklerim burada. Yanlış ya da eskimiş bir şey görürsen söyle, düzelteyim. Aklımda kalmasını istediğin bir şeyi de yazman yeter.")),
+                None if d.kayitlar.is_empty() => l.extend(yazi::bloklar(tr("Bildiklerim burada. Yanlış ya da eskimiş bir şey görürsen söyle, düzelteyim. Aklımda kalmasını istediğin bir şeyi de yazman yeter."))),
                 None => {}
             }
         }
@@ -1443,11 +1481,11 @@ impl Veri {
             let ic: Vec<Sohbet> = self.notlar.iter().filter(|n| icinde(g, n) && format!("{} {ad}", m(n, "metin")).to_lowercase().contains(&self.aranan)).map(|n| satir(n, &k)).collect();
             if araniyor && ic.is_empty() { continue }
             let kapali = !araniyor && g["kapali"] == true;
-            l.push(Sohbet { id: k.as_str().into(), grup: k.as_str().into(), ad: ad.into(), sag: if ic.is_empty() { "boş".into() } else { slint::format!("{}", ic.len()) }, sabit: g["sabit"] == true, kapali, baslik: true, ..Default::default() });
+            l.push(Sohbet { id: k.as_str().into(), grup: k.as_str().into(), ad: ad.into(), sag: if ic.is_empty() { tr("boş").into() } else { slint::format!("{}", ic.len()) }, sabit: g["sabit"] == true, kapali, baslik: true, ..Default::default() });
             if !kapali { l.extend(ic) }
         }
         let serbest: Vec<Sohbet> = self.notlar.iter().filter(|n| !self.not_gruplari.iter().any(|g| icinde(g, n)) && m(n, "metin").to_lowercase().contains(&self.aranan)).map(|n| satir(n, "")).collect();
-        if !l.is_empty() && !serbest.is_empty() { l.push(Sohbet { ad: "Klasörsüz".into(), baslik: true, ..Default::default() }) }
+        if !l.is_empty() && !serbest.is_empty() { l.push(Sohbet { ad: tr("Klasörsüz").into(), baslik: true, ..Default::default() }) }
         l.extend(serbest);
         l
     }

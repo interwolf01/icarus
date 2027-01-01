@@ -1,4 +1,5 @@
 //! Motorla bağlantı (`PROTOKOL.md`). Kapalıysa motoru başlatır, koparsa yeniden bağlanır.
+use crate::trf;
 use serde_json::{Value, json};
 use std::{
     io::{BufRead, BufReader, Write},
@@ -12,7 +13,7 @@ use std::{
 
 pub struct Motor(Arc<Mutex<Option<TcpStream>>>);
 
-fn ev() -> PathBuf {
+pub fn ev() -> PathBuf {
     std::env::var_os("SOHBET_EV").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("Sohbet"))
 }
 
@@ -28,7 +29,7 @@ fn calistir() -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|h| h.to_string())?.with_file_name("sohbet-motor.exe");
     const PENCERESIZ: u32 = 0x0800_0000;
     Command::new(&exe).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(PENCERESIZ).spawn()
-        .map(drop).map_err(|h| format!("Motor başlatılamadı ({}): {h}", exe.display()))
+        .map(drop).map_err(|h| trf!("Motor başlatılamadı ({}): {}", exe.display(), h))
 }
 
 impl Motor {

@@ -24,8 +24,6 @@ If you use more than one AI coding tool, your chats, limits and habits end up sc
 
 **[Get the latest package](https://github.com/interwolf01/icarus/tree/yayin/icarus-sohbet)** · [Setup](#install) · [Privacy](#privacy)
 
-> This page shows version 0.2.7, which is not released yet. The package available today is 0.2.5: its interface is in Turkish and a few details differ.
-
 ## What it does
 
 ### Switch models without starting over
@@ -68,6 +66,8 @@ You need Windows 10 or 11 (64-bit), a processor from 2013 or later, Python 3.11 
 
 **Updates.** Icarus checks for a new version when it opens. Nothing is installed until you press **Update**. The package is checked against a signature, and the old version comes back if the new one fails to start.
 
+**Signing in.** Click the usage text under the message box. Each tool has its own row there: **Sign in** opens the official sign-in page of Claude, Codex or Gemini in your browser, and a tool that is missing shows a **Download** link.
+
 ## Shortcuts
 
 | Keys | Action |
@@ -89,7 +89,7 @@ Icarus has no account of its own and no telemetry. Chats, notes and memory are s
 
 ## Good to know
 
-- From 0.2.7, Icarus is in Turkish if your Windows display language or region is Turkish, and in English otherwise. Memories are saved in the language you write in, but topic pages and the weekly report are still written in Turkish.
+- The interface is in English. To switch to Turkish, press **Language** in the Icarus tab. Memories are saved in the language you write in, but topic pages and the weekly report are still written in Turkish.
 - Claude and Codex can take a message while they work. With Gemini and OpenCode it waits in the queue.
 - Gemini cannot run in read only or ask first mode. OpenCode cannot ask for permission, so it has only read only and full access.
 - Undo is off for very large folders: more than 30,000 files or 1 GB.
@@ -115,6 +115,10 @@ Put `target\release\sohbet-motor.exe` and `arayuz\target\release\sohbet-arayuz.e
 - [`PROTOKOL.md`](PROTOKOL.md): how the two talk to each other
 
 The code and its comments are in Turkish.
+
+## Made with Claude
+
+Icarus was designed by its author and written with [Claude](https://claude.com/product/claude-code), using Claude Code.
 
 ## License
 

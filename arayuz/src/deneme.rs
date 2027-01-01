@@ -152,6 +152,7 @@ pub fn baslat(z: slint::Weak<Pencere>) {
                             None => println!("kayıt yok: {k}"),
                         }
                     },
+                    "dil" => { p.invoke_dil_degis(); println!("dil {id}: {} | {} | {}", p.get_surum(), p.get_ipucu(), p.get_izin_ad()) }
                     "surum" => { println!("surum {id}: {} | {} | {}", p.get_surum(), p.get_surum_dugme(), p.get_surum_alt()); if id == "bas" { p.invoke_surum_bas() } }
                     "gerial" => p.invoke_hafiza_geri_al(),
                     "gerisoz" => println!("geri {id}: {}", p.get_hafiza_geri_soz()),

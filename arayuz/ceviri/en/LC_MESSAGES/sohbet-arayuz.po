@@ -1,0 +1,1534 @@
+# Arayüzün İngilizcesi. Slint derlerken, dil.rs çalışırken okur. Her msgid ve msgstr tek satırdır.
+# "{}" değer, "{tekil|çoğul}" önündeki sayıya göre seçilen sözcüktür.
+msgid ""
+msgstr "Language: en\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ui/sohbet.slint
+
+msgid "Kopyala"
+msgstr "Copy"
+
+msgid "Eklenen resim"
+msgstr "Attached image"
+
+msgid "Ek: "
+msgstr "Attachment: "
+
+msgid "Geri al: "
+msgstr "Undo: "
+
+msgid "Bir kez izin ver"
+msgstr "Allow once"
+
+msgid "Bu yanıtta hep izin ver"
+msgstr "Allow for this answer"
+
+msgid "Reddet"
+msgstr "Deny"
+
+msgid "Soruyu geç"
+msgstr "Skip question"
+
+msgid "Sırada"
+msgstr "Queued"
+
+msgid "Düzenle"
+msgstr "Edit"
+
+msgid "Sil"
+msgstr "Delete"
+
+msgid "Sohbeti aç: "
+msgstr "Open chat: "
+
+msgid "Ana dala al"
+msgstr "Merge"
+
+msgid "Değişiklikleri gizle"
+msgstr "Hide changes"
+
+msgid "Değişikliklere bak"
+msgstr "View changes"
+
+msgid "Olmadıysa nedenini yaz, Enter ile gönder"
+msgstr "If not, say why and press Enter"
+
+msgid "Ana dala alınmama nedeni"
+msgstr "Reason for not merging"
+
+msgid "Daha eskiyi göster"
+msgstr "Show earlier"
+
+msgid "Devamını göster"
+msgstr "Show more"
+
+msgid "Efor"
+msgstr "Effort"
+
+msgid "Bu adda model yok"
+msgstr "No model with that name"
+
+msgid " modellerine git"
+msgstr " models"
+
+msgid "Model ara"
+msgstr "Search models"
+
+msgid "Hepsini göster: "
+msgstr "Show all: "
+
+msgid "Hepsini gizle: "
+msgstr "Hide all: "
+
+msgid "Göster: "
+msgstr "Show: "
+
+msgid "Gizle: "
+msgstr "Hide: "
+
+msgid "Favoriden çıkar: "
+msgstr "Remove from favorites: "
+
+msgid "Favoriye ekle: "
+msgstr "Add to favorites: "
+
+msgid "Bitti"
+msgstr "Done"
+
+msgid "Modelleri düzenle"
+msgstr "Edit models"
+
+msgid "Kapattığın model menüde görünmez"
+msgstr "Models you turn off are hidden"
+
+msgid "Sayfayı yeniden aç"
+msgstr "Reopen the page"
+
+msgid "Giriş yap"
+msgstr "Sign in"
+
+msgid "Kaldır"
+msgstr "Remove"
+
+msgid "Hesabı kaldır: "
+msgstr "Remove account: "
+
+msgid "Claude hesabı ekle"
+msgstr "Add Claude account"
+
+msgid "Düzelt: "
+msgstr "Edit: "
+
+msgid "Arşivle: "
+msgstr "Archive: "
+
+msgid "Kaydı düzelt"
+msgstr "Edit this memory"
+
+msgid "Kaydet"
+msgstr "Save"
+
+msgid "Vazgeç"
+msgstr "Cancel"
+
+msgid "Elle eklendi."
+msgstr "Added by hand."
+
+msgid "Proje: "
+msgstr "Project: "
+
+msgid "Geçtiği konuşmayı oku: "
+msgstr "Read the source chat: "
+
+msgid "Eki kaldır: "
+msgstr "Remove attachment: "
+
+msgid "Hafıza"
+msgstr "Memory"
+
+msgid "Kayıtlar"
+msgstr "Memories"
+
+msgid "Konular"
+msgstr "Topics"
+
+msgid "Eski konuşmalar"
+msgstr "Past chats"
+
+msgid "Listeye dön"
+msgstr "Back to the list"
+
+msgid "Şunu hatırla"
+msgstr "Remember this"
+
+msgid "Şunu hatırla…"
+msgstr "Remember this…"
+
+msgid "Hepsi"
+msgstr "All"
+
+msgid "Tercihler"
+msgstr "Preferences"
+
+msgid "Kurallar"
+msgstr "Rules"
+
+msgid "Hakkında"
+msgstr "About you"
+
+msgid "Projeler"
+msgstr "Projects"
+
+msgid "Kararlar"
+msgstr "Decisions"
+
+msgid "Proje"
+msgstr "Project"
+
+msgid "Bütün projeler"
+msgstr "All projects"
+
+msgid "Buna uyan bir şey yok."
+msgstr "Nothing matches."
+
+msgid "Henüz bir şey yok."
+msgstr "Nothing here yet."
+
+msgid "Geri al"
+msgstr "Undo"
+
+msgid "Seçimi değiştir"
+msgstr "Change selection"
+
+msgid "Hepsini durdur"
+msgstr "Stop all"
+
+msgid "Seçim"
+msgstr "Selection"
+
+msgid "Durdur"
+msgstr "Stop"
+
+msgid "Seni bekleyenler"
+msgstr "Waiting for you"
+
+msgid "Sohbetler"
+msgstr "Chats"
+
+msgid "Yönetilen sohbet kalmadı. Seçimi değiştirip yenisini ekleyebilirsin."
+msgstr "No managed chats left. Change the selection to add one."
+
+msgid "Yeni yönetici"
+msgstr "New manager"
+
+msgid "Yöneteceği sohbetler"
+msgstr "Chats to manage"
+
+msgid "Henüz sohbet yok. Önce Sohbet sekmesinde bir iş başlat."
+msgstr "No chats yet. Start one in the Chat tab first."
+
+msgid "Soruları kim cevaplasın"
+msgstr "Who answers questions"
+
+msgid "Hep ben"
+msgstr "Always me"
+
+msgid "Basitleri yönetici"
+msgstr "Manager, if simple"
+
+msgid "Hepsini yönetici"
+msgstr "Always the manager"
+
+msgid "İzin istekleri ve ana dala alma her durumda sana gelir."
+msgstr "Permission requests and merges always come to you."
+
+msgid "Kendi kuralın, örneğin: renk ve metin sorularını bana sor"
+msgstr "Your own rule, for example: ask me about colors and wording"
+
+msgid "Yönetim kuralı"
+msgstr "Management rule"
+
+msgid "Sınırlar"
+msgstr "Limits"
+
+msgid "Yeni sohbet açabilsin"
+msgstr "May open new chats"
+
+msgid "Ben isteyince yeni sohbet açabilsin"
+msgstr "May open new chats when I ask"
+
+msgid "Ben yazmadan en çok"
+msgstr "Without a message from me, run at most"
+
+msgid "sınırsız"
+msgstr "no limit"
+
+msgid "Tur sınırı"
+msgstr "Turn limit"
+
+msgid "tur sürsün"
+msgstr "turns"
+
+msgid "Yeni klasörün adı"
+msgstr "New folder name"
+
+msgid "Sabitlemeyi kaldır"
+msgstr "Unpin"
+
+msgid "Sabitle"
+msgstr "Pin"
+
+msgid "Adını değiştir"
+msgstr "Rename"
+
+msgid "Devam edileceklerden çıkar"
+msgstr "Remove from Continue later"
+
+msgid "Sonra devam edeceğim"
+msgstr "Continue later"
+
+msgid "Notu sil"
+msgstr "Delete note"
+
+msgid "Arşivden çıkar"
+msgstr "Unarchive"
+
+msgid "Arşivle"
+msgstr "Archive"
+
+msgid "Sohbeti sil"
+msgstr "Delete chat"
+
+msgid "Klasöre koy"
+msgstr "Move to folder"
+
+msgid "Yönetim"
+msgstr "Managers"
+
+msgid "Notlar"
+msgstr "Notes"
+
+msgid "Arşiv"
+msgstr "Archive"
+
+msgid "Sohbet"
+msgstr "Chat"
+
+msgid "Hafızada ara"
+msgstr "Search memory"
+
+msgid "Yönetici ara"
+msgstr "Search managers"
+
+msgid "Not ara"
+msgstr "Search notes"
+
+msgid "Sohbet ara"
+msgstr "Search chats"
+
+msgid "Seçmeyi bırak"
+msgstr "Stop selecting"
+
+msgid "Sohbetleri seç"
+msgstr "Select chats"
+
+msgid "Yeni hafıza sohbeti"
+msgstr "New memory chat"
+
+msgid "Yeni not"
+msgstr "New note"
+
+msgid "Yeni sohbet"
+msgstr "New chat"
+
+msgid "Yeni klasör"
+msgstr "New folder"
+
+msgid "Ana ekran"
+msgstr "Home"
+
+msgid " soru"
+msgstr " to confirm"
+
+msgid "Güncelle"
+msgstr "Update"
+
+msgid "Bölümü aç: "
+msgstr "Expand section: "
+
+msgid "Bölümü kapat: "
+msgstr "Collapse section: "
+
+msgid "Devam edileceklerin içine yeni klasör"
+msgstr "New folder in Continue later"
+
+msgid "Klasörü aç: "
+msgstr "Expand folder: "
+
+msgid "Klasörü kapat: "
+msgstr "Collapse folder: "
+
+msgid "Klasörü Devam edileceklerden çıkar: "
+msgstr "Remove folder from Continue later: "
+
+msgid "Klasörü Devam edileceklere koy: "
+msgstr "Move folder to Continue later: "
+
+msgid "Klasörün adını değiştir: "
+msgstr "Rename folder: "
+
+msgid "Klasörü kaldır: "
+msgstr "Remove folder: "
+
+msgid "Klasörün sabitini kaldır: "
+msgstr "Unpin folder: "
+
+msgid "Klasörü sabitle: "
+msgstr "Pin folder: "
+
+msgid "Devam edileceklerden çıkar: "
+msgstr "Remove from Continue later: "
+
+msgid "Sabitlemeyi kaldır: "
+msgstr "Unpin: "
+
+msgid "Sabitle: "
+msgstr "Pin: "
+
+msgid "Notu sil: "
+msgstr "Delete note: "
+
+msgid "Arşivden çıkar: "
+msgstr "Unarchive: "
+
+msgid "Klasöre koy ve diğerleri: "
+msgstr "Move to folder and more: "
+
+msgid "Klasörün adı"
+msgstr "Folder name"
+
+msgid "Sohbetin adı"
+msgstr "Chat name"
+
+msgid "Aynı anda en çok"
+msgstr "Run at most"
+
+msgid "İş sınırını azalt"
+msgstr "Lower the limit"
+
+msgid " iş"
+msgstr " at once"
+
+msgid "Sınırsız"
+msgstr "No limit"
+
+msgid "İş sınırını artır"
+msgstr "Raise the limit"
+
+msgid " sohbet seçili"
+msgstr " selected"
+
+msgid "Listeden sohbet seç"
+msgstr "Select chats in the list"
+
+msgid "Klasöre al"
+msgstr "Move to folder"
+
+msgid "Sabiti kaldır"
+msgstr "Unpin"
+
+msgid "Yöneticiye dön"
+msgstr "Back to the manager"
+
+msgid "En alta in"
+msgstr "Jump to the latest"
+
+msgid "Ne yapalım?"
+msgstr "What shall we do?"
+
+msgid "Başka soru sor"
+msgstr "Ask me something else"
+
+msgid "Kaldığın işler"
+msgstr "Pick up where you left off"
+
+msgid "Daha az"
+msgstr "Less"
+
+msgid "Henüz konuşma yok"
+msgstr "No chats yet"
+
+msgid "Yeni öğrendiklerim"
+msgstr "Recently learned"
+
+msgid "Henüz bir şey yok"
+msgstr "Nothing here yet"
+
+msgid "Mesaj"
+msgstr "Message"
+
+msgid "Model: "
+msgstr "Model: "
+
+msgid "Resim ya da dosya ekle"
+msgstr "Attach an image or file"
+
+msgid "Gönder"
+msgstr "Send"
+
+msgid "Klasör"
+msgstr "Folder"
+
+msgid "İzin"
+msgstr "Permission"
+
+msgid "Limitler: "
+msgstr "Limits: "
+
+msgid "Bir not yaz. İlk satır notun adı olur."
+msgstr "Write a note. The first line becomes its name."
+
+msgid "Not"
+msgstr "Note"
+
+msgid "Küçült"
+msgstr "Minimize"
+
+msgid "Büyüt"
+msgstr "Maximize"
+
+msgid "Kapat"
+msgstr "Close"
+
+# src/*.rs
+
+msgid "Yalnız okur"
+msgstr "Read only"
+
+msgid "Dosya değiştirmez, komut çalıştırmaz"
+msgstr "Changes no files, runs no commands"
+
+msgid "Sorar"
+msgstr "Asks first"
+
+msgid "Riskli adımda senden izin ister"
+msgstr "Asks you before risky steps"
+
+msgid "Denetler"
+msgstr "Reviews itself"
+
+msgid "Riskli adımları kendisi denetler"
+msgstr "Checks risky steps on its own"
+
+msgid "Durmaz"
+msgstr "Full access"
+
+msgid "Hiçbir adımda durmaz"
+msgstr "Never stops to ask"
+
+msgid "Hafif"
+msgstr "Light"
+
+msgid "Orta"
+msgstr "Medium"
+
+msgid "Yüksek"
+msgstr "High"
+
+msgid "Çok yüksek"
+msgstr "Very high"
+
+msgid "Azami"
+msgstr "Max"
+
+msgid "Sürekli"
+msgstr "Persistent"
+
+msgid "{} %{}"
+msgstr "{} {}%"
+
+msgid "%{}"
+msgstr "{}%"
+
+msgid "yenilendi"
+msgstr "reset"
+
+msgid "{} dk sonra yenilenir"
+msgstr "resets in {} min"
+
+msgid "{} sa {} dk sonra yenilenir"
+msgstr "resets in {} h {} min"
+
+msgid "{} gün sonra yenilenir"
+msgstr "resets in {} {day|days}"
+
+msgid "“{}” kaydına bakıyoruz."
+msgstr "We are looking at “{}”."
+
+msgid "Devam edilecekler"
+msgstr "Continue later"
+
+msgid "Sabitlenenler"
+msgstr "Pinned"
+
+msgid "Boş not"
+msgstr "Empty note"
+
+msgid "Tarayıcıda giriş sayfası açılıyor. Orada terminaldeki hesap açıksa önce masaüstündeki hesabına geç, sonra onayla."
+msgstr "The sign-in page is opening in your browser. If it shows the account your terminal uses, switch to the other account first, then approve."
+
+msgid "Sürüm {}"
+msgstr "Version {}"
+
+msgid "Denetle"
+msgstr "Check"
+
+msgid "Bakılıyor…"
+msgstr "Checking…"
+
+msgid "Güncel"
+msgstr "Up to date"
+
+msgid "Yeniden dene"
+msgstr "Try again"
+
+msgid "Yeni sürüm {}"
+msgstr "New version {}"
+
+msgid "Yeni sürüm iniyor…"
+msgstr "Downloading…"
+
+msgid "Yeniden açılıyor…"
+msgstr "Restarting…"
+
+msgid "Hafıza motoru {}"
+msgstr "Memory engine {}"
+
+msgid "Yeni sürüm {} hazır. Icarus sekmesinden güncelleyebilirsin."
+msgstr "Version {} is ready. You can update from the Icarus tab."
+
+msgid "Çalışan iş var. O bitince yeniden bas."
+msgstr "A task is still running. Press again when it is done."
+
+msgid "Not henüz kaydedilemedi, pencereyi kapatma. {}"
+msgstr "The note is not saved yet, keep the window open. {}"
+
+msgid "Not Geri Dönüşüm Kutusu'na gitti."
+msgstr "The note is in the Recycle Bin."
+
+msgid "Yazınca kaldığı yerden devam eder. Eski konuşma kendi programında olduğu gibi kalır."
+msgstr "It continues when you write. The original chat stays as it was in its own app."
+
+msgid "Motora ulaşılamıyor, yeniden bağlanılıyor."
+msgstr "Cannot reach the engine, reconnecting."
+
+msgid "Motorla bağlantı koptu, yeniden bağlanılıyor."
+msgstr "Lost the connection to the engine, reconnecting."
+
+msgid "İş bitti."
+msgstr "Task finished."
+
+msgid "Claude hesabı bağlandı."
+msgstr "Claude account connected."
+
+msgid "Bağlandı, ama bu terminaldeki hesabın aynısı. Tarayıcıda öteki hesabına geçip yeniden ekle."
+msgstr "Connected, but this is the same account your terminal uses. Switch accounts in the browser and add it again."
+
+msgid "Giriş tamamlanmadı. Limitlerden yeniden deneyebilirsin."
+msgstr "Sign-in was not completed. You can try again from Limits."
+
+msgid "Senden izin bekliyor."
+msgstr "Waiting for your permission."
+
+msgid "Sana bir sorusu var."
+msgstr "Has a question for you."
+
+msgid "\n… devamı uzun olduğu için gösterilmedi"
+msgstr "\n… the rest is too long to show"
+
+msgid "Bu dosyalar o yanıttan sonra yine değişmiş. Yine de geri alırsan sonraki değişiklikler de gider; bunu da sonra geri alabilirsin."
+msgstr "These files changed again after that answer. Undoing anyway also removes the later changes; you can undo that too."
+
+msgid "Kopyalandı."
+msgstr "Copied."
+
+msgid "Yanıt kopyalandı."
+msgstr "Answer copied."
+
+msgid "Şu an başlayamadı, ilk sıraya alındı."
+msgstr "Could not start right now, moved to the front of the queue."
+
+msgid "Önce kutudaki yazıyı gönder ya da sil."
+msgstr "Send or clear the text in the box first."
+
+msgid "OpenCode modelleri \"Sorar\" ve \"Denetler\" izinleriyle çalışamıyor. İzin \"Yalnız okur\" oldu; dosya değiştirecekse \"Durmaz\" seç."
+msgstr "OpenCode models cannot use \"Asks first\" or \"Reviews itself\". Permission is now \"Read only\"; choose \"Full access\" if it should change files."
+
+msgid "Gemini \"Yalnız okur\" ve \"Sorar\" izinleriyle çalışamıyor. İzin \"Denetler\" oldu."
+msgstr "Gemini cannot use \"Read only\" or \"Asks first\". Permission is now \"Reviews itself\"."
+
+msgid "tarayıcıda onayını bekliyor"
+msgstr "waiting for approval in the browser"
+
+msgid "giriş yapılmadı"
+msgstr "not signed in"
+
+msgid "limit bilinmiyor"
+msgstr "limit unknown"
+
+msgid "Favoriler"
+msgstr "Favorites"
+
+msgid "Klasör seç…"
+msgstr "Choose a folder…"
+
+msgid "Bilgisayarından bir klasör"
+msgstr "A folder on your PC"
+
+msgid "Klasörsüz"
+msgstr "No folder"
+
+msgid "Sohbete özel boş bir klasör açılır"
+msgstr "Opens an empty folder just for this chat"
+
+msgid "Klasörden çıkar"
+msgstr "Remove from folder"
+
+msgid "boş"
+msgstr "empty"
+
+msgid "Hafıza sohbetleri"
+msgstr "Memory chats"
+
+msgid "yok"
+msgstr "none"
+
+msgid "Limitler"
+msgstr "Limits"
+
+msgid "Kota"
+msgstr "Usage"
+
+msgid "Sohbet %{} dolu"
+msgstr "Chat {}% full"
+
+msgid "Varsayılan efor"
+msgstr "Default effort"
+
+msgid "Motora bağlanılıyor"
+msgstr "Connecting to the engine"
+
+msgid "Sıradaki mesajı düzenle"
+msgstr "Edit the queued message"
+
+msgid "Buraya yazarsan izin verilmez, yazdığın nedeni olarak iletilir"
+msgstr "Writing here denies the request and sends your text as the reason"
+
+msgid "Bir seçenek seç ya da kendi cevabını yaz"
+msgstr "Pick an option or write your own answer"
+
+msgid "Yazabilirsin, arkadaki iş sürer"
+msgstr "You can write, the background task keeps going"
+
+msgid "Yazdığın sıraya girer"
+msgstr "Your message will be queued"
+
+msgid "Enter hemen iletir, Ctrl+Enter sıraya koyar"
+msgstr "Enter sends now, Ctrl+Enter queues"
+
+msgid "Cevabını yaz"
+msgstr "Write your answer"
+
+msgid "Bu kaydı sor ya da düzelt"
+msgstr "Ask about this memory or correct it"
+
+msgid "Hafızanı sor ya da düzelt"
+msgstr "Ask about your memory or correct it"
+
+msgid "Ne bitirilsin? Yazıp gönderince başlar"
+msgstr "What should get done? It starts when you send"
+
+msgid "Yöneticiye yaz"
+msgstr "Write to the manager"
+
+msgid "Bir iş ya da soru yaz"
+msgstr "Write a task or a question"
+
+msgid "Devam et"
+msgstr "Continue"
+
+msgid "Yanıt tamam, arkada iş sürüyor. Durdur onu da keser"
+msgstr "Answer done, a background task is still running. Stop ends it too"
+
+msgid "Durdurup gönder"
+msgstr "Stop and send"
+
+msgid "Hemen gönder"
+msgstr "Send now"
+
+msgid "Bildiklerim burada. Yanlış ya da eskimiş bir şey görürsen söyle, düzelteyim. Aklımda kalmasını istediğin bir şeyi de yazman yeter."
+msgstr "This is what I know. If something is wrong or out of date, tell me and I will fix it. To have me remember something, just write it."
+
+msgid "{} sn"
+msgstr "{} s"
+
+msgid "{} dk {} sn"
+msgstr "{} min {} s"
+
+msgid "{} sa {} dk"
+msgstr "{} h {} min"
+
+msgid "şimdi"
+msgstr "now"
+
+msgid "{} dk"
+msgstr "{} min"
+
+msgid "{} sa"
+msgstr "{} h"
+
+msgid "{} gün"
+msgstr "{} d"
+
+msgid "Alt ajan: {}"
+msgstr "Subagent: {}"
+
+msgid "Çalıştırdı"
+msgstr "Ran"
+
+msgid "Çalıştırıyor"
+msgstr "Running"
+
+msgid "Değiştirdi"
+msgstr "Edited"
+
+msgid "Değiştiriyor"
+msgstr "Editing"
+
+msgid "Web'de aradı"
+msgstr "Searched the web"
+
+msgid "Web'de arıyor"
+msgstr "Searching the web"
+
+msgid "Okudu"
+msgstr "Read"
+
+msgid "Okuyor"
+msgstr "Reading"
+
+msgid "Web'e baktı"
+msgstr "Checked the web"
+
+msgid "Web'e bakıyor"
+msgstr "Checking the web"
+
+msgid "Aradı"
+msgstr "Searched"
+
+msgid "Arıyor"
+msgstr "Searching"
+
+msgid "{} dosya okudu"
+msgstr "read {} {file|files}"
+
+msgid "{} komut çalıştırdı"
+msgstr "ran {} {command|commands}"
+
+msgid "{} değişiklik yaptı"
+msgstr "made {} {edit|edits}"
+
+msgid "{} kez web'e baktı"
+msgstr "checked the web {} {time|times}"
+
+msgid "{} alt ajan çalıştırdı"
+msgstr "ran {} {subagent|subagents}"
+
+msgid "{} başka adım attı"
+msgstr "took {} other {step|steps}"
+
+msgid "{} hata"
+msgstr "{} {error|errors}"
+
+msgid "hata"
+msgstr "error"
+
+msgid "Çıktı yok"
+msgstr "No output"
+
+msgid "Yine de geri al"
+msgstr "Undo anyway"
+
+msgid "{} dosya değişti"
+msgstr "{} {file|files} changed"
+
+msgid "{} dosya eski hâline döndü"
+msgstr "{} {file|files} restored"
+
+msgid "yeni  "
+msgstr "new  "
+
+msgid "silindi  "
+msgstr "deleted  "
+
+msgid "Yükleniyor"
+msgstr "Loading"
+
+msgid "Değişiklikler geri alındı"
+msgstr "Changes undone"
+
+msgid "Düzelttim"
+msgstr "Updated"
+
+msgid "Eskiye ayırdım"
+msgstr "Archived"
+
+msgid "Geri getirdim"
+msgstr "Restored"
+
+msgid "Kaydettim"
+msgstr "Saved"
+
+msgid "Kaydetmedim"
+msgstr "Not saved"
+
+msgid "Hâlâ doğru"
+msgstr "Still true"
+
+msgid "Hafızaya ekledim"
+msgstr "Added to memory"
+
+msgid "Aklımda"
+msgstr "Remembered"
+
+msgid "Geri alındı"
+msgstr "Undone"
+
+msgid "Hafızada istenen bir değişiklik yapılmadı."
+msgstr "One requested memory change was not made."
+
+msgid "Bu yanıtın değişiklikleri geri alınamaz: {}"
+msgstr "The changes in this answer cannot be undone: {}"
+
+msgid "{} dosya korunamadı (çok büyük ya da o an açıktı), geri alma onları kapsamaz."
+msgstr "{} {file|files} could not be backed up (too large, or in use at the time), so undo does not cover them."
+
+msgid "Bu işlem için iznin gerekiyor"
+msgstr "This step needs your permission"
+
+msgid "İzin istiyor: {}"
+msgstr "Wants permission: {}"
+
+msgid "Yönetici yazdı"
+msgstr "From the manager"
+
+msgid "Yazıyor"
+msgstr "Writing"
+
+msgid "Düşünüyor"
+msgstr "Thinking"
+
+msgid "Arkada iş sürüyor"
+msgstr "Background task running"
+
+msgid "“{}” diye not almak istiyorum. Doğru anlamış mıyım?"
+msgstr "I would like to note “{}”. Did I get that right?"
+
+msgid "“{}” diye biliyorum. Hâlâ doğru mu, yoksa o klasör taşındı mı?"
+msgstr "I have “{}” in memory. Is it still true, or was that folder moved?"
+
+msgid "“{}” diye biliyorum ama epeydir lafı geçmedi. Hâlâ doğru mu?"
+msgstr "I have “{}” in memory, but it has not come up for a while. Is it still true?"
+
+msgid "Günaydın"
+msgstr "Good morning"
+
+msgid "İyi günler"
+msgstr "Good afternoon"
+
+msgid "İyi akşamlar"
+msgstr "Good evening"
+
+msgid "İyi geceler"
+msgstr "Good night"
+
+msgid "Seni bekliyor"
+msgstr "Waiting for you"
+
+msgid "Yarım kaldı"
+msgstr "Unfinished"
+
+msgid "Henüz özetlenmedi"
+msgstr "Not summarized yet"
+
+msgid "Sorularım"
+msgstr "My questions"
+
+msgid "Tercihlerin"
+msgstr "Your preferences"
+
+msgid "Kuralların"
+msgstr "Your rules"
+
+msgid "Senin hakkında"
+msgstr "About you"
+
+msgid "Projelerin"
+msgstr "Your projects"
+
+msgid "Kararların"
+msgstr "Your decisions"
+
+msgid "Diğer"
+msgstr "Other"
+
+msgid "{} konuşmadan derlendi"
+msgstr "Compiled from {} {chat|chats}"
+
+msgid "Eski konuşma"
+msgstr "Past chat"
+
+msgid "Adında ya da özetinde geçenler"
+msgstr "In the name or summary"
+
+msgid "Konuşma içinde geçenler"
+msgstr "Inside the chat"
+
+msgid "Konuşmayı oku"
+msgstr "Read the chat"
+
+msgid "Bu konuşmanın sözleri saklanmamış."
+msgstr "The text of this chat was not kept."
+
+msgid "{} dosya değişti: {}"
+msgstr "{} {file|files} changed: {}"
+
+msgid " ve ötekiler"
+msgstr " and others"
+
+msgid "çalışıyor"
+msgstr "working"
+
+msgid "seni bekliyor"
+msgstr "waiting for you"
+
+msgid "sırada"
+msgstr "queued"
+
+msgid "kotayı bekliyor"
+msgstr "waiting for usage"
+
+msgid "bitti"
+msgstr "done"
+
+msgid "durdu"
+msgstr "stopped"
+
+msgid "Yöneticiler"
+msgstr "Managers"
+
+msgid "klasör, {} sohbet, sonradan eklenenler de girer"
+msgstr "folder, {} {chat|chats}, later ones are included"
+
+msgid "klasörsüz"
+msgstr "no folder"
+
+msgid "Sohbet Geri Dönüşüm Kutusu'na gitti."
+msgstr "The chat is in the Recycle Bin."
+
+msgid "Klasör kaldırıldı, içindekiler duruyor."
+msgstr "Folder removed. Its contents are still here."
+
+msgid "Önce yöneteceği sohbetleri ya da bir klasörü seç."
+msgstr "First pick the chats or a folder to manage."
+
+msgid "Ana dala alındı."
+msgstr "Merged."
+
+msgid "Ana dala alınmadı, nedenini yöneticiye ilettim."
+msgstr "Not merged. I passed your reason to the manager."
+
+msgid "Soruları sen cevaplıyorsun."
+msgstr "You answer the questions."
+
+msgid "Soruları yönetici cevaplıyor."
+msgstr "The manager answers the questions."
+
+msgid "Basit soruları yönetici cevaplıyor."
+msgstr "The manager answers simple questions."
+
+msgid "Tur sınırı yok."
+msgstr "No turn limit."
+
+msgid "Sen yazmadan en çok {} tur sürer."
+msgstr "Runs up to {} turns without a message from you."
+
+msgid "Yöneticinin kotası doldu. {}"
+msgstr "The manager is out of usage. {}"
+
+msgid "Yönetim durdu. Yöneticiye yazınca sürer."
+msgstr "Managing is paused. Write to the manager to continue."
+
+msgid "{} sularında kendiliğinden sürer."
+msgstr "Continues on its own around {}."
+
+msgid "Bu iş {} dalına alınsın mı?"
+msgstr "Merge this work into {}?"
+
+msgid "Çalışıyor"
+msgstr "Working"
+
+msgid "Soruyor"
+msgstr "Asking"
+
+msgid "Kota doldu"
+msgstr "Out of usage"
+
+msgid "Durduruldu."
+msgstr "Stopped."
+
+msgid "Durdu"
+msgstr "Stopped"
+
+msgid "Boşta"
+msgstr "Idle"
+
+msgid "İznini bekliyor"
+msgstr "Waiting for your permission"
+
+msgid "Masaüstü"
+msgstr "Desktop"
+
+msgid "Motor başlatılamadı ({}): {}"
+msgstr "The engine could not start ({}): {}"
+
+msgid "Sürüm dosyası alınamadı"
+msgstr "Could not get the version file"
+
+msgid "Güncelleme sunucusuna ulaşılamadı ({})"
+msgstr "Could not reach the update server ({})"
+
+msgid "Sürüm bilgisinin imzası geçersiz"
+msgstr "The version file has an invalid signature"
+
+msgid "İnen dosya bozuk"
+msgstr "The downloaded file is damaged"
+
+msgid "Uygulama klasörü bulunamadı"
+msgstr "App folder not found"
+
+msgid "Paket yazılamadı: {}"
+msgstr "Could not write the package: {}"
+
+msgid "Paket açılamadı"
+msgstr "Could not unpack the package"
+
+msgid "Yeni sürüm açılmadı: {}"
+msgstr "The new version did not start: {}"
+
+msgid "Yeni sürüm açılmadı, eskisi duruyor"
+msgstr "The new version did not start, the old one is still in place"
+
+msgid "Dosya değiştirilemedi: {}"
+msgstr "Could not replace the file: {}"
+
+msgid "curl açılamadı: {}"
+msgstr "Could not start curl: {}"
+
+# Motordan gelen yazılar: kod bunları `dil::cevir` ile çevirir
+
+msgid "5 saat"
+msgstr "5 hours"
+
+msgid "Hafta"
+msgstr "Week"
+
+msgid "{} saat"
+msgstr "{} hours"
+
+msgid "Hesap {}"
+msgstr "Account {}"
+
+msgid "Varsayılan"
+msgstr "Default"
+
+msgid "Varsayılan ({})"
+msgstr "Default ({})"
+
+msgid "bu bilgisayarda"
+msgstr "on this PC"
+
+msgid "bulutta"
+msgstr "in the cloud"
+
+msgid "Alt ajan"
+msgstr "Subagent"
+
+msgid "dosya değişikliği"
+msgstr "file change"
+
+msgid "Sohbet özetlenip kısaltıldı"
+msgstr "Chat summarized and shortened"
+
+msgid "Ek izin: {}"
+msgstr "Extra permission: {}"
+
+msgid "{} soruyor"
+msgstr "{} is asking"
+
+msgid "En çok 20 dosya eklenebilir."
+msgstr "You can attach up to 20 files."
+
+msgid "Dosya eklenemedi: {}"
+msgstr "Could not attach the file: {}"
+
+msgid "Dosya 100 MB'tan büyük: {}"
+msgstr "The file is larger than 100 MB: {}"
+
+msgid "Dosya bulunamadı: {}"
+msgstr "File not found: {}"
+
+msgid "Bu değişiklik bulunamadı."
+msgstr "This change was not found."
+
+msgid "Bu konuşma listede yok ya da şu an başka yerde sürüyor."
+msgstr "This chat is not in the list, or it is running somewhere else."
+
+msgid "Sohbet kaydedilemedi: {}"
+msgstr "Could not save the chat: {}"
+
+msgid "Hafıza değişmedi. Aynısı zaten kayıtlı olabilir ya da parola gibi görünüyor."
+msgstr "Memory did not change. It may already be saved, or it looks like a password."
+
+msgid "Sohbet bulunamadı."
+msgstr "Chat not found."
+
+msgid "Mesaj artık sırada değil."
+msgstr "The message is no longer in the queue."
+
+msgid "Boş mesaj."
+msgstr "The message is empty."
+
+msgid "Sen durdurdun. Devam etmesi için yaz."
+msgstr "You stopped it. Write to continue."
+
+msgid "En çok 200 klasör olabilir."
+msgstr "You can have up to 200 folders."
+
+msgid "Bu klasör yok."
+msgstr "This folder does not exist."
+
+msgid "Klasörün adı boş olamaz."
+msgstr "A folder needs a name."
+
+msgid "En çok 5 ek hesap olabilir."
+msgstr "You can add up to 5 extra accounts."
+
+msgid "Hesap klasörü açılamadı: {}"
+msgstr "Could not create the account folder: {}"
+
+msgid "Bu Claude hesabı yok."
+msgstr "This Claude account does not exist."
+
+msgid "Bu Claude hesabı yok. Başka bir hesap seç."
+msgstr "This Claude account does not exist. Choose another one."
+
+msgid "Bu hesapta giriş yapılmış, buradan silinemez."
+msgstr "This account is signed in and cannot be deleted here."
+
+msgid "Bu soru artık beklemiyor."
+msgstr "This question is no longer waiting."
+
+msgid "Yanıt iletilemedi, iş bitmiş."
+msgstr "Could not deliver the answer, the task has ended."
+
+msgid "Bu sohbet çalışıyor. Önce durdur, sonra sil."
+msgstr "This chat is running. Stop it first, then delete it."
+
+msgid "Sohbet silinemedi, dosyası kullanımda olabilir."
+msgstr "Could not delete the chat, its file may be in use."
+
+msgid "Not bulunamadı."
+msgstr "Note not found."
+
+msgid "Not silinemedi."
+msgstr "Could not delete the note."
+
+msgid "Notlar okunamadı: {}"
+msgstr "Could not read the notes: {}"
+
+msgid "Not okunamadı: {}"
+msgstr "Could not read the note: {}"
+
+msgid "Ayar kaydedilemedi: {}"
+msgstr "Could not save the setting: {}"
+
+msgid "Mesaj diske yazılamadı: {}"
+msgstr "Could not write the message to disk: {}"
+
+msgid "Motorda beklenmedik hata."
+msgstr "Unexpected engine error."
+
+msgid "Kopya noktası geçersiz."
+msgstr "The restore point is not valid."
+
+msgid "Bu kopya noktası yok."
+msgstr "This restore point does not exist."
+
+msgid "Bu kopya noktası artık yok."
+msgstr "This restore point is gone."
+
+msgid "Kopya noktası yazılamadı: {}"
+msgstr "Could not write the restore point: {}"
+
+msgid "Kopya noktası alınamadı. {}"
+msgstr "Could not create a restore point. {}"
+
+msgid "Kopya noktası alınamadı."
+msgstr "Could not create a restore point."
+
+msgid "Klasörde okunamayan dosya adı var."
+msgstr "The folder has a file name that cannot be read."
+
+msgid "Klasör kopya noktası için çok büyük."
+msgstr "The folder is too large for a restore point."
+
+msgid "Klasör çok geniş, bir proje klasörü seç."
+msgstr "The folder is too broad, choose a project folder."
+
+msgid "Diskte yer az."
+msgstr "Low disk space."
+
+msgid "Git kurulu değil."
+msgstr "Git is not installed."
+
+msgid "Bu klasörde iş sürüyor. Bitince ya da durdurunca geri al."
+msgstr "A task is running in this folder. Undo when it ends or after you stop it."
+
+msgid "Geri alınacak dosya yok."
+msgstr "There are no files to undo."
+
+msgid "{} şu an açık ya da çok büyük, saklanamadığı için geri alınmadı."
+msgstr "{} is in use or too large, so it could not be backed up and was not undone."
+
+msgid "{} Hafıza konuşması için Icarus açık olmalı."
+msgstr "{} Icarus must be running for memory chats."
+
+msgid "Bellek sınırına ({} MB) takıldığı için kapandı."
+msgstr "Closed because it hit the memory limit ({} MB)."
+
+msgid "Yanıt boş geldi. Mesajı yeniden gönder."
+msgstr "The answer came back empty. Send the message again."
+
+msgid "Motor kapandığı için yarım kaldı."
+msgstr "Cut short because the engine closed."
+
+msgid "Motor kapandığı için yanıt alınamadı."
+msgstr "No answer because the engine closed."
+
+msgid "Sırası gelmeden motor kapandı, gönderilmedi."
+msgstr "The engine closed before its turn, so it was not sent."
+
+msgid "Bu kayıt sonradan yine değişmiş, geri alınamadı."
+msgstr "This memory changed again later and could not be undone."
+
+msgid "Hafıza değişikliği yanıtın sonunda değildi, güvenlik için hiçbir şey değişmedi. Yeniden söyler misin?"
+msgstr "The memory change was not at the end of the answer, so nothing was changed, to be safe. Could you say it again?"
+
+msgid "Hafıza değişikliği anlaşılamadı, hiçbir şey değişmedi. Yeniden söyler misin?"
+msgstr "The memory change was not understood and nothing changed. Could you say it again?"
+
+msgid "Icarus yok."
+msgstr "Icarus is not available."
+
+msgid "Hafıza (Icarus) kurulu değil. Uygulamanın klasöründeki ICARUS-KUR.md dosyasını bir sohbete ekle, \"bunu kur\" de."
+msgstr "The memory engine (Icarus) is not installed. Attach ICARUS-KUR.md from the app folder to a chat and say \"install this\"."
+
+msgid "Icarus yanıt vermiyor."
+msgstr "Icarus is not responding."
+
+msgid "Icarus isteği kabul etmedi."
+msgstr "Icarus rejected the request."
+
+msgid "Icarus'un yanıtı okunamadı."
+msgstr "Could not read the reply from Icarus."
+
+msgid "Adsız konuşma"
+msgstr "Untitled chat"
+
+msgid "OpenCode için önce menüden bir model seç."
+msgstr "Pick an OpenCode model from the menu first."
+
+msgid "OpenCode bulunamadı."
+msgstr "OpenCode was not found."
+
+msgid "Ekran kartı şu an meşgul, belki bir oyun açık. Kasmasın diye yerel modeli yüklemedim. Sonra dene ya da başka model seç."
+msgstr "The graphics card is busy, maybe with a game. I did not load the local model so it would not stutter. Try later or pick another model."
+
+msgid "Yerel model sunucusu kapalı."
+msgstr "The local model server is off."
+
+msgid "Yerel model sunucusu başlatılamadı."
+msgstr "Could not start the local model server."
+
+msgid "Yerel model sunucusu bir dakikada açılmadı."
+msgstr "The local model server did not start within a minute."
+
+msgid "OpenCode'un ücretsiz kullanım sınırı doldu. Biraz sonra dene ya da başka model seç."
+msgstr "OpenCode's free usage limit is reached. Try again later or pick another model."
+
+msgid "Yerel model açılamadı. Ekran kartı belleği yetmemiş olabilir."
+msgstr "Could not load the local model. The graphics card may not have enough memory."
+
+msgid "Klasör bulunamadı: {}"
+msgstr "Folder not found: {}"
+
+msgid "Gemini yalnız okuma kipinde çalışamıyor. İzni Auto ya da Max yap."
+msgstr "Gemini cannot run read only. Choose Reviews itself or Full access."
+
+msgid "Gemini'de her adımda sorma güvenilir çalışmıyor. İzni Auto ya da Max yap."
+msgstr "Asking at each step is not reliable with Gemini. Choose Reviews itself or Full access."
+
+msgid "OpenCode modelleri soramıyor. İzni Yalnız okur ya da Durmaz yap."
+msgstr "OpenCode models cannot ask. Choose Read only or Full access."
+
+msgid "Ayar dosyası okunamadı ({}): {}"
+msgstr "Could not read the settings file ({}): {}"
+
+msgid "Claude ayar dosyası (.claude.json) okunamadı."
+msgstr "Could not read the Claude settings file (.claude.json)."
+
+msgid "Codex ayar dosyası (config.toml) okunamadı."
+msgstr "Could not read the Codex settings file (config.toml)."
+
+msgid "Codex eklentisi kapatılamıyor, adı uygun değil: {}"
+msgstr "Cannot turn off a Codex plugin, its name is not valid: {}"
+
+msgid "Claude Code kurulu değil."
+msgstr "Claude Code is not installed."
+
+msgid "Codex bulunamadı. ChatGPT/Codex uygulaması kurulu mu?"
+msgstr "Codex was not found. Is the ChatGPT/Codex app installed?"
+
+msgid "Antigravity (agy) bulunamadı."
+msgstr "Antigravity (agy) was not found."
+
+msgid "Claude yanıt vermedi."
+msgstr "Claude did not answer."
+
+msgid "Gemini: yanıt vermedi"
+msgstr "Gemini: no answer"
+
+msgid "yanıt yarıda kesildi"
+msgstr "the answer was cut off"
+
+msgid "yanıt vermedi"
+msgstr "no answer"
+
+msgid "DİKKAT: Codex neyi değiştireceğini bildirmedi, içerik bilinmiyor."
+msgstr "WARNING: Codex did not say what it will change, the content is unknown."
+
+msgid "Projenin git ayarında çalıştırılacak özel komut var, bunu kendin yapmalısın."
+msgstr "The project's git settings run a custom command, so you need to do this yourself."
+
+msgid "Dal, sana gösterilenden sonra değişti. Yeniden bakıp onayla."
+msgstr "The branch changed after you viewed it. Look again, then approve."
+
+msgid "Sohbetin dalında kaydedilmemiş (commit'lenmemiş) iş var."
+msgstr "The chat's branch has uncommitted work."
+
+msgid "Ana klasörde kaydedilmemiş iş var, dokunulmadı."
+msgstr "The main folder has uncommitted work, so it was left alone."
+
+msgid "Ana klasör artık {} dalında değil, dokunulmadı."
+msgstr "The main folder is no longer on {}, so it was left alone."
+
+msgid "Birleşmedi, ana dal eski hâlinde bırakıldı: {}"
+msgstr "The merge failed and the main branch was left as it was: {}"
+
+msgid "Klasör açılamadı: {}"
+msgstr "Could not open the folder: {}"
+
+msgid "OpenCode modelleri yönetici olamıyor. Claude, Codex ya da Gemini seç."
+msgstr "OpenCode models cannot be managers. Choose Claude, Codex or Gemini."
+
+msgid "Bu sohbet yönetici değil."
+msgstr "This chat is not a manager."
+
+msgid "{}: şu an çalıştığı için ayrı dala alınmadı, aynı klasördekilerle sırayla çalışır."
+msgstr "{}: it is running, so it was not given its own branch. It takes turns with chats in the same folder."
+
+msgid "{}: ayrı dal açılamadı ({}); aynı klasördekilerle sırayla çalışır."
+msgstr "{}: could not create its own branch ({}). It takes turns with chats in the same folder."
+
+msgid "klasör git kullanmıyor"
+msgstr "the folder does not use git"
+
+msgid "proje bir dalda değil"
+msgstr "the project is not on a branch"
+
+msgid "proje sürücü kökünde"
+msgstr "the project is at the root of a drive"
+
+msgid "Sen yazmadan {} tur sürdü, durakladı. Devam etmesi için yaz."
+msgstr "It ran {} turns without a message from you and paused. Write to continue."
+
+msgid "Kota yenilendi. Önceki yanıtın kota dolduğu için yarım kaldı, kaldığın yerden devam et."
+msgstr "Usage has reset. Your last answer was cut short by the limit, continue where you left off."
+
+msgid "kota yenilendi ama sürdürülemedi: {}"
+msgstr "usage has reset but it could not continue: {}"
+
+msgid "Bu sohbetin ayrı dalı yok."
+msgstr "This chat has no branch of its own."
+
+msgid "Bu projede iş sürüyor. Bitince birleştir."
+msgstr "A task is running in this project. Merge when it ends."
+
+msgid "kullanıcı birleştirmeyi istemedi. {}"
+msgstr "the user declined the merge. {}"
+
+msgid "kullanıcı onayladı, dal ana dala alındı."
+msgstr "the user approved and the branch was merged."
+
+msgid "kullanıcı onayladı ama olmadı: {}"
+msgstr "the user approved but it failed: {}"
+
+msgid "soru sordu, cevap bekliyor: {}"
+msgstr "asked a question and is waiting: {}"
+
+msgid "yanıtı bitti. Hata: {} Değişen dosya: {}. Son sözü:\n{}"
+msgstr "finished. Error: {} Files changed: {}. Last message:\n{}"
+
+msgid "yanıtı bitti. Değişen dosya: {}. Son sözü:\n{}"
+msgstr "finished. Files changed: {}. Last message:\n{}"
+
+msgid "Yanıt yarım kaldı."
+msgstr "The answer was cut off."
+
+msgid "Yanıt yarım kaldı. {}"
+msgstr "The answer was cut off. {}"
+
+msgid "Dil"
+msgstr "Language"
+
+msgid "Türkçe"
+msgstr "English"
+
+msgid "kurulu değil"
+msgstr "not installed"
+
+msgid "İndir"
+msgstr "Download"
+
+msgid "{} bağlandı."
+msgstr "{} connected."
+
+msgid "Tarayıcıda giriş sayfası açılıyor. Onaylayınca burası kendiliğinden yenilenir."
+msgstr "The sign-in page is opening in your browser. This updates on its own once you approve."
+
+msgid "Bu program kurulu değil."
+msgstr "This program is not installed."
+
+msgid "Bu programda giriş buradan yapılamıyor."
+msgstr "You cannot sign in to this program from here."

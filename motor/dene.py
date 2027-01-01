@@ -84,12 +84,12 @@ def sahte():
         ilk = yaz({"type": "system", "subtype": "init", "session_id": "o"}); isler = lambda n: yaz({"type": "system", "subtype": "background_tasks_changed", "tasks": [{}] * n})
         s = g(ilk + yaz({"type": "result", "result": "", "origin": {"kind": "task-notification"}}) + "Start-Sleep 4;" + isler(1) + soz("bekliyorum") + SON +
               "$l=[Console]::In.ReadLine();" + yaz({"type": "user", "isReplay": True, "message": {"content": "surer mi"}}) + isler(0) + ilk + soz("bitti") + SON)["sohbet"]
-        m.bekle("metin", s); time.sleep(4); assert g("surer mi", sohbet=s)["durum"] == "araya"
+        m.bekle("metin", s); assert m.bekle("arka", s)["sayi"] == 1 and m.iste("oku", sohbet=s)["sonuc"]["canli"]["arka"] == 1; time.sleep(4); assert g("surer mi", sohbet=s)["durum"] == "araya"
         r = m.bekle("bitti", s)["kayit"]; assert "hata" not in r and [p["text"].strip() for p in r["parcalar"]] == ["bekliyorum", "surer mi", "bitti"], r
         # İzni daraltılan sohbetin mesajı, geniş izinle süren oturuma girmez (daraltan mesaj sıradan silinse de)
         s = g(ilk + isler(1) + soz("x") + SON + "Start-Sleep 60", izin="max")["sohbet"]; m.bekle("metin", s); time.sleep(.5)
         g(SON, sohbet=s, izin="oku"); m.iste("sira_duzenle", sohbet=s, id=m.iste("oku", sohbet=s)["sonuc"]["sira"][0]["id"])
-        assert g(SON, sohbet=s)["durum"] != "araya"
+        assert g(SON, sohbet=s)["durum"] != "araya" and g(SON, sohbet=s, araya=True)["durum"] != "araya"
         m.iste("durdur", sohbet=s); m.bekle("bitti", s)
         assert "boş" in m.bekle("bitti", g(yaz({"type": "result", "result": ""}))["sohbet"])["kayit"]["hata"]
         # İş iptal edilir de yeni tur açılmazsa sonsuza dek beklenmez

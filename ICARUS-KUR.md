@@ -6,7 +6,7 @@ Icarus has two parts:
 - **The Icarus app**: a Windows app that brings Claude Code, Codex, Gemini and OpenCode together in one window.
 - **The memory engine**: a Python program that runs on this computer, extracts lasting facts from chats and reminds every AI of them. Records stay on the computer; only the chosen editor model sees the chat text.
 
-From version 0.2.7 the app is in Turkish on a Turkish Windows and in English on any other. Earlier versions are in Turkish only.
+The app starts in English. The user can switch to Turkish with the **Language** row in the Icarus tab.
 
 ## Rules
 - Do not overwrite any file the user already has. Before changing a settings file, save a backup next to it and add only the `icarus` section.

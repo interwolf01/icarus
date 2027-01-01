@@ -88,7 +88,7 @@ foreach ($d in $acikDepolar.GetEnumerator()) {
     Copy-Item "$kaynak\*" $d.Value -Recurse -Force
     # -f: .gitignore'daki ama bilerek commit'lenmiş dosyalar (simge.png) da girsin
     git -C $d.Value add -A -f
-    git -C $d.Value -c user.name=interwolf -c user.email=interwolf@users.noreply.gitlab.com commit --quiet --allow-empty -m "${surum}: $Not"
+    git -C $d.Value -c user.name=interwolf -c user.email=interwolf@users.noreply.gitlab.com commit --quiet --allow-empty -m "${surum}: $Not" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
     git -C $d.Value -c http.postBuffer=134217728 push --quiet --atomic origin main yayin
     "Yayınlandı ($($d.Key)): $ad $surum"
 }
