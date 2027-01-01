@@ -1,0 +1,5 @@
+/target
+*.exe
+*.log
+.env
+__pycache__/

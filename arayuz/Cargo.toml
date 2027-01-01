@@ -1,0 +1,31 @@
+[package]
+name = "sohbet-arayuz"
+version = "0.2.5"
+edition = "2024"
+license = "MIT"
+
+[features]
+# Pencere açmadan ekran görüntüsü alan deneme kipi (SLINT_BACKEND=headless)
+deneme = ["slint/mcp"]
+
+[dependencies]
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "raw-window-handle-06"] }
+raw-window-handle = "0.6"
+serde_json = "1"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_Com", "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_System_Ole", "Win32_System_SystemInformation", "Win32_System_Time", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Icarus'taki kare aralığı düzeltmesi; Slint 1.19.2+ çıkınca sil
+[patch.crates-io]
+i-slint-backend-winit = { path = "vendor/i-slint-backend-winit" }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

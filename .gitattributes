@@ -1,0 +1,5 @@
+*.bin binary
+# Herkese açık kopyaya girmez (yayinla.ps1, git archive)
+BILGI.md export-ignore
+arayuz/BILGI.md export-ignore
+arayuz/tasarim export-ignore
